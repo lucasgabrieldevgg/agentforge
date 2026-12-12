@@ -96,9 +96,12 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
     }
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target) } }),
-      { threshold: 0.12 }
+      { threshold: 0.05, rootMargin: '0px 0px -6% 0px' }
     )
     els.forEach((el) => io.observe(el))
+    const revealFallback = window.setTimeout(() => {
+      els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-visible") })
+    }, 1800)
 
     // Contadores: sobem uma vez, via rAF, quando entram na tela.
     const cio = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -113,7 +116,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
         if (k < 1) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
-    }), { threshold: 0.4 })
+    }), { threshold: 0.2, rootMargin: '0px 0px -6% 0px' })
     document.querySelectorAll("[data-count]").forEach((el) => cio.observe(el))
 
     const cleanups: Array<() => void> = []
@@ -155,7 +158,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
         cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave) })
       })
     }
-    return () => { io.disconnect(); cio.disconnect(); cleanups.forEach((fn) => fn()) }
+    return () => { window.clearTimeout(revealFallback); io.disconnect(); cio.disconnect(); cleanups.forEach((fn) => fn()) }
   }, [])
   return (
     <div className="min-h-screen flex flex-col jarvis-grid" id="top">
@@ -167,7 +170,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
             <img src="/logo.svg" alt="" width={36} height={36} className="rounded-md" />
             <div>
               <h1 className="font-mono font-bold text-lg leading-none">AgentForge</h1>
-              <p className="text-[11px] text-muted-foreground font-mono">v0.22.1 — open source demo</p>
+              <p className="hidden sm:block text-[11px] text-muted-foreground font-mono">v0.22.1 — open source demo</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -182,8 +185,8 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Github className="w-4 h-4 mr-1" />
-                GitHub
+                <Github className="w-4 h-4 shrink-0 sm:mr-1" />
+                <span className="hidden sm:inline">GitHub</span>
               </a>
             </Button>
             <Button
