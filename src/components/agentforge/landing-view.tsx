@@ -75,11 +75,23 @@ const FEATURES = [
   },
 ]
 
+const MARQUEE = ["Research", "Run code", "Benchmark", "Skills", "Projects", "8 languages", "Free APIs", "Open source"]
+const STATS = [
+  { value: 15, suffix: "", label: "slash skills" },
+  { value: 8, suffix: "", label: "languages" },
+  { value: 60, suffix: "s", label: "free demo reply" },
+  { value: 0, suffix: "", label: "cost to run", prefix: "$" },
+]
+
 export function LandingView({ onEnter }: { onEnter: () => void }) {
   useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const els = document.querySelectorAll(".reveal")
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reduced) {
       els.forEach((el) => el.classList.add("is-visible"))
+      document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+        el.textContent = (el.dataset.prefix ?? "") + el.dataset.count + (el.dataset.suffix ?? "")
+      })
       return
     }
     const io = new IntersectionObserver(
@@ -87,10 +99,67 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       { threshold: 0.12 }
     )
     els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
+
+    // Contadores: sobem uma vez, via rAF, quando entram na tela.
+    const cio = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return
+      cio.unobserve(e.target)
+      const el = e.target as HTMLElement
+      const target = Number(el.dataset.count ?? 0)
+      const t0 = performance.now()
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1100)
+        el.textContent = (el.dataset.prefix ?? "") + Math.round(target * (1 - Math.pow(1 - k, 3))) + (el.dataset.suffix ?? "")
+        if (k < 1) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    }), { threshold: 0.4 })
+    document.querySelectorAll("[data-count]").forEach((el) => cio.observe(el))
+
+    const cleanups: Array<() => void> = []
+    if (window.matchMedia("(pointer: fine)").matches) {
+      // Parallax contido do hero: a grade/aura segue o ponteiro em rAF.
+      const hero = document.querySelector<HTMLElement>(".forge-hero")
+      if (hero) {
+        let raf = 0
+        const move = (ev: PointerEvent) => {
+          cancelAnimationFrame(raf)
+          raf = requestAnimationFrame(() => {
+            const r = hero.getBoundingClientRect()
+            hero.style.setProperty("--mx", String(((ev.clientX - r.left) / r.width - 0.5) * 2))
+            hero.style.setProperty("--my", String(((ev.clientY - r.top) / r.height - 0.5) * 2))
+          })
+        }
+        hero.addEventListener("pointermove", move)
+        cleanups.push(() => { hero.removeEventListener("pointermove", move); cancelAnimationFrame(raf) })
+      }
+      // CTA magnético sutil (máx. 4px) + tilt leve nos cards (máx. 3deg).
+      document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
+        const move = (ev: PointerEvent) => {
+          const r = el.getBoundingClientRect()
+          el.style.transform = `translate(${((ev.clientX - r.left) / r.width - 0.5) * 8}px, ${((ev.clientY - r.top) / r.height - 0.5) * 6}px)`
+        }
+        const leave = () => { el.style.transform = "" }
+        el.addEventListener("pointermove", move); el.addEventListener("pointerleave", leave)
+        cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave) })
+      })
+      document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((el) => {
+        const move = (ev: PointerEvent) => {
+          const r = el.getBoundingClientRect()
+          const x = (ev.clientX - r.left) / r.width - 0.5
+          const y = (ev.clientY - r.top) / r.height - 0.5
+          el.style.transform = `perspective(720px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-2px)`
+        }
+        const leave = () => { el.style.transform = "" }
+        el.addEventListener("pointermove", move); el.addEventListener("pointerleave", leave)
+        cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave) })
+      })
+    }
+    return () => { io.disconnect(); cio.disconnect(); cleanups.forEach((fn) => fn()) }
   }, [])
   return (
     <div className="min-h-screen flex flex-col jarvis-grid" id="top">
+      <div className="forge-progress" aria-hidden="true" />
       {/* Header */}
       <header className="border-b border-border/50 sticky top-0 z-40 bg-background/85 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -106,7 +175,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
               variant="ghost"
               size="sm"
               asChild
-              className="font-mono"
+              className="font-mono forge-link"
             >
               <a
                 href="https://github.com/lucasgabrieldevgg/agentforge"
@@ -120,7 +189,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
             <Button
               size="sm"
               onClick={onEnter}
-              className="font-mono glow-primary"
+              className="font-mono glow-primary forge-cta" data-magnetic
             >
               Open demo
               <ArrowRight className="w-4 h-4 ml-1" />
@@ -131,27 +200,28 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
 
       {/* Hero */}
       <main className="flex-1 flex flex-col">
-      <section className="flex-1 flex flex-col items-center justify-center px-4 py-20 sm:py-28 relative">
+      <section className="forge-hero flex-1 flex flex-col items-center justify-center px-4 py-20 sm:py-28 relative overflow-hidden">
+        <div className="forge-aura" aria-hidden="true" />
+        <div className="forge-ring" aria-hidden="true" />
         <div className="max-w-4xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono">
+          <div className="forge-in inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono" style={{ "--i": 0 } as React.CSSProperties}>
             <span className="w-1.5 h-1.5 rounded-full bg-primary voice-pulse" />
             Open-source AI agent platform
           </div>
           <h2 className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-[-0.03em] leading-[1.02] text-balance">
-            Build your own{" "}
-            <span className="text-primary text-glow">Jarvis</span>{" "}
-            
+            <span className="forge-line" style={{ "--i": 0 } as React.CSSProperties}><span>Build your own</span></span>
+            <span className="forge-line" style={{ "--i": 1 } as React.CSSProperties}><span className="text-primary text-glow">Jarvis</span></span>
           </h2>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-[58ch] mx-auto leading-relaxed text-pretty">
+          <p className="forge-in text-lg sm:text-xl text-muted-foreground max-w-[58ch] mx-auto leading-relaxed text-pretty" style={{ "--i": 3 } as React.CSSProperties}>
             A platform that turns free APIs into tools and skills for a smart agent.
             You paste your keys, it does the rest — researches, executes and creates.
             It even runs on an old phone.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
+          <div className="forge-in flex flex-col sm:flex-row gap-3 justify-center pt-4" style={{ "--i": 4 } as React.CSSProperties}>
             <Button
               size="lg"
               onClick={onEnter}
-              className="font-mono text-base px-8 glow-primary"
+              className="font-mono text-base px-8 glow-primary forge-cta" data-magnetic
             >
               Try the demo
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -160,7 +230,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
               size="lg"
               variant="outline"
               asChild
-              className="font-mono text-base px-8"
+              className="font-mono text-base px-8 forge-cta" data-magnetic
             >
               <a
                 href="https://github.com/lucasgabrieldevgg/agentforge"
@@ -172,13 +242,34 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
               </a>
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground font-mono pt-2">
+          <p className="forge-in text-xs text-muted-foreground font-mono pt-2" style={{ "--i": 5 } as React.CSSProperties}>
             Stack: Next.js 16 · Prisma · Tailwind 4 · shadcn/ui · OpenRouter
           </p>
-          <p className="text-xs text-amber-300 font-mono pt-1 leading-relaxed max-w-[62ch] mx-auto">
+          <p className="forge-in text-xs text-amber-300 font-mono pt-1 leading-relaxed max-w-[62ch] mx-auto" style={{ "--i": 6 } as React.CSSProperties}>
             Free demo: 60s per reply — the agent adapts thinking, tools and code size to the time it has. Clone the repo to run it with no limit.
           </p>
         </div>
+      </section>
+
+      <div className="forge-marquee" aria-hidden="true">
+        <div className="forge-marquee-track">
+          {[...MARQUEE, ...MARQUEE].map((word, i) => (
+            <span key={i}><b>◆</b>&nbsp;&nbsp;{word}</span>
+          ))}
+        </div>
+      </div>
+
+      <section className="reveal px-4 py-12 sm:py-14">
+        <dl className="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+          {STATS.map((stat, i) => (
+            <div key={stat.label} className="forge-stat stagger-item" style={{ "--i": i } as React.CSSProperties}>
+              <dt className="order-2 text-xs font-mono uppercase tracking-[0.14em] text-muted-foreground">{stat.label}</dt>
+              <dd className="text-4xl sm:text-5xl font-bold tracking-tight text-primary">
+                <b data-count={stat.value} data-suffix={stat.suffix} data-prefix={stat.prefix ?? ""}>0{stat.suffix}</b>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* Free APIs table */}
@@ -192,10 +283,10 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
             the platform itself costs nothing to run.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {FREE_APIS.map((api) => (
+            {FREE_APIS.map((api, i) => (
               <div
                 key={api.name}
-                className="p-5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-accent/40 hover:-translate-y-0.5 transition duration-200 ease-out"
+                data-tilt style={{ "--i": i } as React.CSSProperties} className="stagger-item forge-card p-5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-accent/40"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -222,12 +313,12 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
             Demo features — there is more on GitHub.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {FEATURES.map((feat) => (
+            {FEATURES.map((feat, i) => (
               <div
                 key={feat.title}
-                className="group p-6 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-accent/40 hover:-translate-y-0.5 transition duration-200 ease-out"
+                data-tilt style={{ "--i": i % 3 } as React.CSSProperties} className="stagger-item forge-card group p-6 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-accent/40"
               >
-                <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center mb-4 transition-colors duration-200 group-hover:bg-primary/20">
+                <div className="forge-icon w-10 h-10 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center mb-4 group-hover:bg-primary/20">
                   <feat.icon className="w-5 h-5 text-primary" />
                 </div>
                 <h4 className="font-semibold mb-1">{feat.title}</h4>
@@ -251,7 +342,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
           <Button
             size="lg"
             onClick={onEnter}
-            className="font-mono text-base px-8 glow-primary"
+            className="font-mono text-base px-8 glow-primary forge-cta" data-magnetic
           >
             Open the demo now
             <ArrowRight className="w-4 h-4 ml-2" />
