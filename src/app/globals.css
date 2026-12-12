@@ -285,3 +285,20 @@ html.anim-pending .reveal.is-visible .stagger-item{opacity:1;transform:none}
   .forge-aura,.forge-hero .text-glow{animation:none!important}
   html.anim-pending .reveal,html.anim-pending .reveal .stagger-item{opacity:1;transform:none}
 }
+
+/* vida visível, reforço (prova t0/t2 pediu diferença óbvia): brasa
+   maior e órbita mais rápida, logo do topo balançando, badge
+   flutuando e CTA respirando com halo. */
+.forge-ring::before{animation-duration:9s;
+  background:radial-gradient(circle 16px at 50% 0%,oklch(0.9 0.16 90) 0 5px,oklch(0.78 0.18 90/.65) 8px,transparent 16px)}
+.forge-ring::after{animation-duration:7s;
+  background:radial-gradient(circle 13px at 50% 100%,oklch(0.85 0.15 158) 0 4px,oklch(0.72 0.18 158/.6) 7px,transparent 13px)}
+header img[src="/logo.svg"]{transform-origin:50% 88%;animation:forge-logo-sway 3.2s ease-in-out infinite}
+@keyframes forge-logo-sway{0%,100%{transform:rotate(-5deg) translateY(1px)}50%{transform:rotate(5deg) translateY(-4px)}}
+.forge-hero .forge-in:first-child{animation:forge-rise .8s var(--ease-forge) both,forge-badge-float 3s ease-in-out 1.2s infinite}
+@keyframes forge-badge-float{0%,100%{transform:translateY(3px)}50%{transform:translateY(-7px)}}
+.forge-hero .forge-cta{animation:forge-cta-breathe 2.8s ease-in-out infinite}
+@keyframes forge-cta-breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 oklch(0.72 0.18 158/.0)}50%{transform:scale(1.035);box-shadow:0 10px 34px -8px oklch(0.72 0.18 158/.65)}}
+@media (prefers-reduced-motion:reduce){
+  header img[src="/logo.svg"],.forge-hero .forge-in:first-child,.forge-hero .forge-cta{animation:none!important}
+}
