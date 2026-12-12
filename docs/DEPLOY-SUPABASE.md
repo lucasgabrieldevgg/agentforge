@@ -71,7 +71,7 @@ Conectar o banco de dados. Sem isso, login/signup não funcionam.
 ---
 
 ## 🚨 IMPORTANTE: Rotate o token da Vercel
-O token `vcp_2kM12...` foi compartilhado no chat e está comprometido.
+O token da Vercel que foi compartilhado em chat está comprometido (o fragmento que estava neste doc foi removido — nunca cole tokens, nem pedaços deles, em docs ou chats).
 1. Vá em: https://vercel.com/account/tokens
 2. Delete ele
 3. Crie um novo se precisar usar a CLI novamente
@@ -87,7 +87,8 @@ cd /home/z/my-project
 bun run dev
 
 # Re-deploy via CLI
-vercel --prod --token="SEU_NOVO_TOKEN"
+export VERCEL_TOKEN="<seu-token>"  # só no seu terminal, nunca no repo/chat
+vercel --prod --token="$VERCEL_TOKEN"
 
 # Ver logs do cron
 # https://vercel.com/lukepalys-projects/agentforge/crons
