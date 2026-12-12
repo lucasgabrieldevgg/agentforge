@@ -1,8 +1,9 @@
 "use client"
 
+import { useEffect } from "react"
+
 import { Button } from "@/components/ui/button"
 import {
-  Bot,
   Mic,
   Brain,
   Plug,
@@ -18,72 +19,83 @@ import {
 } from "lucide-react"
 
 const FREE_APIS = [
-  { name: "Vercel", desc: "Hospedagem + cron", limit: "100GB/mês" },
-  { name: "Supabase", desc: "Banco + arquivos", limit: "500MB" },
-  { name: "OpenRouter", desc: "LLM gratuito", limit: "Free tier" },
-  { name: "Pyodide (WASM)", desc: "Python no navegador", limit: "Grátis" },
-  { name: "Open-Meteo", desc: "Clima", limit: "Grátis" },
-  { name: "Frankfurter", desc: "Cotação de moedas", limit: "Grátis" },
+  { name: "Vercel", desc: "Hosting + cron", limit: "100GB/mo" },
+  { name: "Supabase", desc: "Database + files", limit: "500MB" },
+  { name: "OpenRouter", desc: "Free LLMs", limit: "Free tier" },
+  { name: "Pyodide (WASM)", desc: "Python in the browser", limit: "Free" },
+  { name: "Open-Meteo", desc: "Weather", limit: "Free" },
+  { name: "Frankfurter", desc: "Exchange rates", limit: "Free" },
 ]
 
 const FEATURES = [
   {
     icon: Mic,
-    title: "Executa código no navegador",
-    desc: "Artifacts Python rodam direto no seu browser (Pyodide/WASM): vê a saída, corrige, e manda o resultado de volta pro agente fechar o loop gerar → rodar → corrigir.",
+    title: "Runs code in the browser",
+    desc: "Python artifacts run right in your browser (Pyodide/WASM): see the output, fix it, and send the result back so the agent closes the generate → run → fix loop.",
   },
   {
     icon: Gauge,
-    title: "Benchmark de modelos",
-    desc: "Rode uma bateria de tarefas pelo motor real do agente e compare modelos: usou a ferramenta certa? respondeu certo? qual latência? Tudo medido no próprio site.",
+    title: "Model benchmark",
+    desc: "Run a battery of tasks through the real agent engine and compare models: right tool? right answer? what latency? All measured on the site itself.",
   },
   {
     icon: Brain,
-    title: "Thinking em 3 níveis",
-    desc: "Quick, High e Max. Suporta modelos com reasoning nativo (GPT-OSS, Nemotron) e injeta raciocínio sintético nos que não têm — mostrado em tempo real enquanto pensa.",
+    title: "Thinking in 3 levels",
+    desc: "Quick, High and Max. Native-reasoning models (GPT-OSS, Nemotron) are used directly; the rest get synthetic chain-of-thought, shown live while it thinks.",
   },
   {
     icon: Zap,
     title: "Deep Research multi-idioma",
-    desc: "Pesquisa aprofundada na Wikipedia: Quick (1 idioma), High (3 + relacionados), Max (5 + 5 relacionados). O agente decide sozinho quando pesquisar.",
+    desc: "Deep Wikipedia research: Quick (1 language), High (3 + related), Max (5 + 5 related). The agent decides on its own when to research.",
   },
   {
     icon: Languages,
-    title: "Multilíngue",
-    desc: "No modo Auto, o agente responde no idioma em que você escrever — ou força um dos 8 idiomas suportados (PT-BR, EN, ES, FR, DE, IT, JA, ZH).",
+    title: "Multilingual",
+    desc: "In Auto mode the agent replies in whatever language you write in — or force one of 8 supported languages (PT-BR, EN, ES, FR, DE, IT, JA, ZH).",
   },
   {
     icon: FolderOpen,
-    title: "Projetos & Workspace com auto-save",
-    desc: "Cada projeto tem mensagens, configurações e workspace próprios. Código gerado é salvo automaticamente no Workspace, com preview de HTML, execução de Python e download.",
+    title: "Projects & auto-saving workspace",
+    desc: "Each project has its own messages, settings and workspace. Generated code is saved automatically, with HTML preview, Python execution and download.",
   },
   {
     icon: Plug,
     title: "Ferramentas plug-and-play",
-    desc: "Clima, calculadora, Wikipedia, cotação de moedas, países, conversor de unidades, gerador de senhas — todas grátis, sem chave, e cada uso aparece em tempo real no chat.",
+    desc: "Weather, calculator, Wikipedia, exchange rates, countries, unit converter, password generator — all free, no key, and every use shows up live in the chat.",
   },
   {
     icon: Sparkles,
     title: "Skills com /comandos",
-    desc: "15 skills estilo Slack/Discord: /translate, /summarize, /code, /explain, /joke e mais. Digite / pra ver o menu — a IA também invoca skills sozinha quando faz sentido.",
+    desc: "15 Slack/Discord-style skills: /translate, /summarize, /code, /explain, /joke and more. Type / for the menu — the AI also invokes skills on its own when it makes sense.",
   },
   {
     icon: Code2,
-    title: "Open source no GitHub",
-    desc: "Faça fork, modifique, rode no seu PC sem limite de tempo (DEMO_MODE=false). Next.js 16, Prisma, Tailwind 4, shadcn/ui — stack moderna e documentada.",
+    title: "Open source on GitHub",
+    desc: "Fork it, change it, run it on your own machine with no time limit (DEMO_MODE=false). Next.js 16, Prisma, Tailwind 4, shadcn/ui — a modern, documented stack.",
   },
 ]
 
 export function LandingView({ onEnter }: { onEnter: () => void }) {
+  useEffect(() => {
+    const els = document.querySelectorAll(".reveal")
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      els.forEach((el) => el.classList.add("is-visible"))
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target) } }),
+      { threshold: 0.12 }
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
   return (
     <div className="min-h-screen flex flex-col jarvis-grid">
       {/* Header */}
       <header className="border-b border-border/50 sticky top-0 z-40 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center glow-primary">
-              <Bot className="w-5 h-5 text-primary" />
-            </div>
+            <img src="/logo.svg" alt="" width={36} height={36} className="rounded-md" />
             <div>
               <h1 className="font-mono font-bold text-lg leading-none">AgentForge</h1>
               <p className="text-[10px] text-muted-foreground font-mono">v0.22.1 — open source demo</p>
@@ -110,7 +122,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
               onClick={onEnter}
               className="font-mono glow-primary"
             >
-              Abrir demo
+              Open demo
               <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
@@ -122,17 +134,17 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono">
             <span className="w-1.5 h-1.5 rounded-full bg-primary voice-pulse" />
-            Plataforma open source de agentes com IA
+            Open-source AI agent platform
           </div>
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
-            Construa seu{" "}
+            Build your own{" "}
             <span className="text-primary text-glow">Jarvis</span>{" "}
-            particular
+            
           </h2>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Uma plataforma que transforma APIs gratuitas em ferramentas e skills para um
-            agente inteligente. Você cola suas chaves, ele faz o resto — pesquisa,
-            executa e cria. Roda até num celular velho.
+            A platform that turns free APIs into tools and skills for a smart agent.
+            You paste your keys, it does the rest — researches, executes and creates.
+            It even runs on an old phone.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
             <Button
@@ -140,7 +152,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
               onClick={onEnter}
               className="font-mono text-base px-8 glow-primary"
             >
-              Experimentar a demo
+              Try the demo
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
             <Button
@@ -155,7 +167,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
                 rel="noopener noreferrer"
               >
                 <Github className="w-4 h-4 mr-2" />
-                Ver no GitHub
+                View on GitHub
               </a>
             </Button>
           </div>
@@ -163,26 +175,26 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
             Stack: Next.js 16 · Prisma · Tailwind 4 · shadcn/ui · OpenRouter
           </p>
           <p className="text-[10px] text-amber-400/70 font-mono pt-1">
-            ⚠️ Demo gratuita: 60s por resposta — o agente adapta thinking, ferramentas e tamanho do código ao tempo que tem. Clone o repo pra rodar sem limite.
+            Free demo: 60s per reply — the agent adapts thinking, tools and code size to the time it has. Clone the repo to run it with no limit.
           </p>
         </div>
       </section>
 
       {/* Free APIs table */}
-      <section className="px-4 py-12 sm:py-16 border-t border-border/40">
+      <section className="reveal px-4 py-12 sm:py-16 border-t border-border/40">
         <div className="max-w-5xl mx-auto">
           <h3 className="text-2xl font-bold text-center mb-2">
-            Tudo grátis. De verdade.
+            All free. For real.
           </h3>
           <p className="text-center text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Aproveite os free tiers desses serviços. Você insere suas próprias chaves —
-            a plataforma não tem custo pra rodar.
+            Built on the free tiers of these services. You bring your own keys —
+            the platform itself costs nothing to run.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {FREE_APIS.map((api) => (
               <div
                 key={api.name}
-                className="p-4 rounded-lg border border-border/60 bg-card hover:border-primary/40 transition-colors"
+                className="p-4 rounded-lg border border-border/60 bg-card hover:border-primary/40 hover:-translate-y-0.5 transition duration-200"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -200,19 +212,19 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       </section>
 
       {/* Features */}
-      <section className="px-4 py-16 border-t border-border/40">
+      <section className="reveal px-4 py-16 border-t border-border/40">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-2xl font-bold text-center mb-2">
-            O que ele faz
+            What it does
           </h3>
           <p className="text-center text-muted-foreground mb-10">
-            Features da demo — tem mais no GitHub.
+            Demo features — there is more on GitHub.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {FEATURES.map((feat) => (
               <div
                 key={feat.title}
-                className="p-5 rounded-lg border border-border/60 bg-card/40 hover:border-primary/40 transition-colors"
+                className="p-5 rounded-lg border border-border/60 bg-card hover:border-primary/40 hover:-translate-y-0.5 transition duration-200"
               >
                 <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center mb-3">
                   <feat.icon className="w-5 h-5 text-primary" />
@@ -226,21 +238,21 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       </section>
 
       {/* CTA final */}
-      <section className="px-4 py-16 border-t border-border/40">
+      <section className="reveal px-4 py-16 border-t border-border/40">
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h3 className="text-3xl font-bold">
-            Pronto pra testar?
+            Ready to try it?
           </h3>
           <p className="text-muted-foreground">
-            A demo roda direto no navegador. Pra conversar com o agente, você precisa
-            colar uma chave gratuita da OpenRouter (tem tutorial dentro).
+            The demo runs right in the browser. To talk to the agent, paste a free
+            OpenRouter key (there is a tutorial inside).
           </p>
           <Button
             size="lg"
             onClick={onEnter}
             className="font-mono text-base px-8 glow-primary"
           >
-            Abrir demo agora
+            Open the demo now
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
@@ -249,7 +261,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       {/* Footer */}
       <footer className="mt-auto border-t border-border/40 py-6 px-4">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground font-mono">
-          <p>AgentForge — feito com Next.js</p>
+          <p>AgentForge — built with Next.js</p>
           <p>MIT License · 2026</p>
         </div>
       </footer>

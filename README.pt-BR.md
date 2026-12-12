@@ -26,6 +26,8 @@ A interface segue uma identidade de engenharia: tipografia IBM Plex Sans + IBM P
 
 **Demo ao vivo:** <https://agentforge-blue-zeta.vercel.app>
 
+<img src=\"provas/af-depois.png\" alt=\"Painel do AgentForge\" width=\"720\" />
+
 ## Funcionalidades
 
 - **Agente com IA** — chat com LLM via OpenRouter (modelos gratuitos disponíveis)

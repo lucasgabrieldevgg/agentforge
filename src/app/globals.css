@@ -154,3 +154,13 @@
 
 /* browser surfaces */
 ::selection{background:color-mix(in oklab,var(--primary) 30%,transparent)}
+
+/* identity motion: scroll reveal + micro-interactions (progressive) */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+.reveal.is-visible{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .voice-pulse{animation:none}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}

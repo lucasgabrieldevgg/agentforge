@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -17,16 +17,18 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500", "600"],
 });
 
+export const viewport: Viewport = { themeColor: "#0a0e14" };
+
 export const metadata: Metadata = {
-  title: "AgentForge — Plataforma open source de agentes com IA",
+  title: "AgentForge — Open-source AI agent platform",
   description:
-    "Construa seu assistente estilo Jarvis. Conecte APIs gratuitas, converse por voz, use skills com /comandos. Open source no GitHub.",
-  keywords: ["Jarvis", "agente IA", "assistente pessoal", "OpenRouter", "Next.js", "open source"],
+    "Build your own Jarvis. Connect free APIs, talk by voice, use skills with /commands. Open source on GitHub.",
+  keywords: ["Jarvis", "AI agent", "personal assistant", "OpenRouter", "Next.js", "open source"],
   authors: [{ name: "AgentForge" }],
   icons: { icon: "/logo.svg" },
   openGraph: {
-    title: "AgentForge — Plataforma de agentes com IA",
-    description: "Construa seu Jarvis particular. Open source, grátis, com skills e ferramentas.",
+    title: "AgentForge — Open-source AI agent platform",
+    description: "Build your own Jarvis. Open source, free, with skills and tools.",
     url: "https://agentforge-blue-zeta.vercel.app",
     siteName: "AgentForge",
     type: "website",
@@ -39,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className="dark">
+    <html lang="en" suppressHydrationWarning className="dark">
       <body
         className={`${plexSans.variable} ${plexMono.variable} antialiased bg-background text-foreground`}
       >

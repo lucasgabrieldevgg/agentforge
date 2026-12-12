@@ -120,7 +120,7 @@ export function ProjectPreview({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex flex-col">
+    <div className="fixed inset-0 z-50 bg-background flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border/50 bg-background shrink-0">
         <div className="flex items-center gap-2 min-w-0">

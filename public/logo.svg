@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="30" height="30">
-  <rect width="30" height="30" rx="6" fill="#0a0e14"/>
-  <rect x="2" y="2" width="26" height="26" rx="5" fill="none" stroke="#10b981" stroke-width="1.5"/>
-  <text x="15" y="21" font-family="monospace" font-size="16" font-weight="bold" fill="#10b981" text-anchor="middle">A</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AgentForge">
+  <rect width="64" height="64" rx="12" fill="#0a0e14"/>
+  <rect x="3" y="3" width="58" height="58" rx="10" fill="none" stroke="#10b981" stroke-width="2.5"/>
+  <!-- A-frame: two forged beams meeting at the apex -->
+  <path d="M18 46 L32 16 L46 46" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- anvil bar across the A -->
+  <path d="M23 37 H41" stroke="#f5b73d" stroke-width="5" stroke-linecap="square"/>
+  <!-- spark -->
+  <circle cx="32" cy="11" r="3" fill="#f5b73d"/>
 </svg>

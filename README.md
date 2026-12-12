@@ -26,6 +26,8 @@ The interface follows an engineering-first identity: IBM Plex Sans + IBM Plex Mo
 
 **Live demo:** <https://agentforge-blue-zeta.vercel.app>
 
+<img src="provas/af-depois.png" alt="AgentForge dashboard" width="720" />
+
 ## Features
 
 - **AI agent** — LLM chat via OpenRouter (free models available)

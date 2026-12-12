@@ -310,7 +310,7 @@ export function WorkspaceTab() {
       {/* Preview modal */}
       {previewFile && (
         <div
-          className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-background flex items-center justify-center p-4"
           onClick={() => setPreviewFile(null)}
         >
           <Card
@@ -339,7 +339,7 @@ export function WorkspaceTab() {
       {/* Edit modal */}
       {editingFile && (
         <div
-          className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-background flex items-center justify-center p-4"
           onClick={() => setEditingFile(null)}
         >
           <Card

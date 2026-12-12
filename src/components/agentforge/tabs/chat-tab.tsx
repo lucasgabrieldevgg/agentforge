@@ -694,7 +694,7 @@ export function ChatTab() {
       </div>
 
       {/* Input area — ALWAYS visible, fixed at bottom */}
-      <div className="border-t border-border/50 bg-background/95 backdrop-blur-sm shrink-0 relative">
+      <div className="border-t border-border/50 bg-background shrink-0 relative">
         {/* Skills menu (appears above input when user types /) */}
         <SkillsMenu
           input={input}
@@ -753,7 +753,7 @@ export function ChatTab() {
                     </SelectItem>
                     <SelectItem value="max" className="text-xs font-mono">
                       <div className="flex items-center gap-2">
-                        <Crown className="w-3 h-3 text-purple-400" />
+                        <Crown className="w-3 h-3 text-amber-400" />
                         <span>Think: Max</span>
                       </div>
                     </SelectItem>
@@ -784,7 +784,7 @@ export function ChatTab() {
                     </SelectItem>
                     <SelectItem value="max" className="text-xs font-mono">
                       <div className="flex items-center gap-2">
-                        <Crown className="w-3 h-3 text-purple-400" />
+                        <Crown className="w-3 h-3 text-amber-400" />
                         <span>Max</span>
                       </div>
                     </SelectItem>
@@ -824,7 +824,7 @@ export function ChatTab() {
                   <span className="max-w-[100px] truncate">{preferredModel.split("/").pop()}</span>
                 </Button>
                 {showModelPicker && (
-                  <div className="absolute bottom-full mb-2 left-0 w-80 max-w-[90vw] rounded-lg border border-border/60 bg-card/95 backdrop-blur-sm shadow-lg overflow-hidden z-50">
+                  <div className="absolute bottom-full mb-2 left-0 w-80 max-w-[90vw] rounded-lg border border-border/60 bg-card shadow-lg overflow-hidden z-50">
                     <div className="p-2 border-b border-border/40">
                       <div className="relative">
                         <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />

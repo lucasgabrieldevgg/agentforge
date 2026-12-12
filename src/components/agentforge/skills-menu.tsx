@@ -78,7 +78,7 @@ export function SkillsMenu({
       ref={containerRef}
       className="absolute bottom-full left-0 right-0 mb-2 max-w-3xl mx-auto"
     >
-      <div className="rounded-lg border border-primary/30 bg-card/95 backdrop-blur-sm shadow-lg overflow-hidden">
+      <div className="rounded-lg border border-primary/30 bg-card shadow-lg overflow-hidden">
         <div className="px-3 py-2 border-b border-border/40 bg-primary/5 flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-primary" />
           <span className="text-xs font-mono text-primary font-semibold">

@@ -102,9 +102,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
               <Bot className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4 text-primary" />
-              </div>
+              <img src="/logo.svg" alt="" width={32} height={32} className="rounded-md shrink-0" />
               <div className="hidden sm:block min-w-0">
                 <h1 className="font-mono font-bold text-sm leading-none">AgentForge</h1>
                 <p className="text-[10px] text-muted-foreground font-mono truncate">
@@ -193,7 +191,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
         {/* Sidebar — mobile drawer */}
         {mobileOpen && (
           <div
-            className="lg:hidden fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
+            className="lg:hidden fixed inset-0 z-50 bg-background"
             onClick={() => setMobileOpen(false)}
           >
             <aside
