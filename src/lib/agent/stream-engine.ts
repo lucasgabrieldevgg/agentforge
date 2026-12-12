@@ -293,13 +293,20 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
   const skillTools = autoTriggerSkills.map(skillToToolSchema)
   const allTools = [...openRouterTools, ...skillTools]
 
-  const apiKeyRow = await db.apiKey.findUnique({
-    where: { userId_service: { userId, service: "openrouter" } },
-  })
+  // Demo mode: never read stored keys. The demo user is shared by
+  // every visitor, so a stored key would be usable (and billable)
+  // by anyone. Self-hosters set DEMO_MODE=false.
+  const apiKeyRow = isDemoMode()
+    ? null
+    : await db.apiKey.findUnique({
+        where: { userId_service: { userId, service: "openrouter" } },
+      })
   const openRouterKey = apiKeyRow?.keyValue
   if (!openRouterKey) {
     return {
-      reply: "Você ainda não configurou sua chave da OpenRouter. Vá em 'API Keys' no menu lateral e adicione sua chave gratuita (pegue em https://openrouter.ai/keys).",
+      reply: isDemoMode()
+        ? "Esta é a demo pública do AgentForge e ela não armazena chaves de API (sem login, qualquer visitante poderia usar a chave de outra pessoa). Para conversar com o agente usando sua chave, rode sua própria instância com DEMO_MODE=false e configure a chave da OpenRouter nela."
+        : "Você ainda não configurou sua chave da OpenRouter. Vá em 'API Keys' no menu lateral e adicione sua chave gratuita (pegue em https://openrouter.ai/keys).",
       thinking: "",
       thinkingSource: "none",
       modelUsed: model || "openai/gpt-oss-20b:free",
@@ -317,6 +324,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
     userTimezone: "America/Cuiaba",
     deepResearchLevel: (deepResearchLevel || userRow?.deepResearchLevel || "high") as "quick" | "high" | "max",
     getApiKey: async (service) => {
+      if (isDemoMode()) return null
       const row = await db.apiKey.findUnique({
         where: { userId_service: { userId, service } },
       })

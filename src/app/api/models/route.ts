@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getDemoUserId } from "@/lib/demo-user"
+import { isDemoMode, DEMO_KEYS_MESSAGE } from "@/lib/demo-mode"
 
 export async function GET() {
+  if (isDemoMode()) {
+    return NextResponse.json({ error: DEMO_KEYS_MESSAGE, models: [] })
+  }
   const userId = await getDemoUserId()
   const apiKeyRow = await db.apiKey.findUnique({
     where: { userId_service: { userId, service: "openrouter" } },

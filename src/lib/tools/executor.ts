@@ -1,4 +1,5 @@
 import crypto from "crypto"
+import { evaluateExpression } from "./calculator"
 
 export type ToolContext = {
   userId: string
@@ -263,22 +264,11 @@ async function tool_calculate(
 ): Promise<ToolCallResult> {
   const expression = String(args.expression || "").trim()
   if (!expression) return { ok: false, error: "expression vazio" }
-  // very strict calculator: only digits, operators, parens, dots, spaces, math funcs
-  const safe = /^[\d\s+\-*/%().,a-zA-Z_]+$/.test(expression)
-  if (!safe) return { ok: false, error: "Expressão contém caracteres inválidos" }
   try {
-    // whitelist functions
-    const cleaned = expression
-      .replace(/,/g, ".")
-      .replace(/\bMath\./g, "")
-    const allowed = /^[\d\s+\-*/%.()a-zA-Z_]+$/.test(cleaned)
-    if (!allowed) return { ok: false, error: "Expressão não permitida" }
-    // provide common Math funcs
-    const fn = new Function(
-      "Math",
-      `with(Math){return (${cleaned})}`
-    )
-    const result = fn(Math as any)
+    // Safe recursive-descent parser (allowlist only). Never eval /
+    // Function / vm with user or model input: the previous version
+    // let expressions reach Node globals and run arbitrary code.
+    const result = evaluateExpression(expression)
     return { ok: true, result: { expression, result } }
   } catch (e) {
     return { ok: false, error: `Erro ao calcular: ${(e as Error).message}` }

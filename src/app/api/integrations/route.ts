@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { INTEGRATIONS } from "@/lib/tools/registry"
 import { getDemoUserId } from "@/lib/demo-user"
+import { isDemoMode } from "@/lib/demo-mode"
 
 export async function GET() {
   const userId = await getDemoUserId()
@@ -21,7 +22,9 @@ export async function GET() {
     hasApiKey: false as boolean,
   }))
 
-  const apiKeys = await db.apiKey.findMany({ where: { userId } })
+  // Demo mode: stored keys are never read or revealed, not even
+  // which services have one (see lib/demo-mode).
+  const apiKeys = isDemoMode() ? [] : await db.apiKey.findMany({ where: { userId } })
   const keySet = new Set(apiKeys.map((k) => k.service))
   for (const item of catalog) {
     const def = INTEGRATIONS.find((d) => d.service === item.service)
