@@ -228,7 +228,6 @@ body{text-rendering:optimizeLegibility;font-feature-settings:"ss01" 1}
 /* ===== mobile motion fix: visible on touch, not only on hover ===== */
 svg.lucide{flex:none}
 button svg,a svg{flex-shrink:0}
-html.anim-pending:not(.anim-ready) .forge-in,html.anim-pending:not(.anim-ready) .forge-line>span{animation-play-state:paused}
 @keyframes forge-aura-drift{0%,100%{transform:translate3d(-2%,0,0) scale(1)}50%{transform:translate3d(2%,-2%,0) scale(1.05)}}
 @keyframes forge-sheen{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
 @media (hover:none){
@@ -273,17 +272,12 @@ html.anim-pending:not(.anim-ready) .forge-in,html.anim-pending:not(.anim-ready) 
 @keyframes forge-sheen{0%{transform:translateX(-130%)}45%,100%{transform:translateX(130%)}}
 @media (hover:none){.forge-cta::after{animation-duration:3.4s}}
 .voice-pulse{animation-duration:.9s}
-/* reveal: estado escondido só existe com JS (html.anim-pending vem do
-   script do layout); sem JS nada nasce invisível/preso */
+/* reveal: sem gate JS — conteúdo nasce visível (fail-open); a
+   transição de entrada não pode prender nada invisível. */
 .reveal{opacity:1;transform:none}
-html.anim-pending .reveal{opacity:0;transform:translateY(16px)}
-html.anim-pending .reveal.is-visible{opacity:1;transform:none}
 .reveal .stagger-item{opacity:1;transform:none}
-html.anim-pending .reveal .stagger-item{opacity:0;transform:translateY(20px)}
-html.anim-pending .reveal.is-visible .stagger-item{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   .forge-aura,.forge-hero .text-glow{animation:none!important}
-  html.anim-pending .reveal,html.anim-pending .reveal .stagger-item{opacity:1;transform:none}
 }
 
 /* vida visível, reforço (prova t0/t2 pediu diferença óbvia): brasa
@@ -301,4 +295,15 @@ header img[src="/logo.svg"]{transform-origin:50% 88%;animation:forge-logo-sway 3
 @keyframes forge-cta-breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 oklch(0.72 0.18 158/.0)}50%{transform:scale(1.035);box-shadow:0 10px 34px -8px oklch(0.72 0.18 158/.65)}}
 @media (prefers-reduced-motion:reduce){
   header img[src="/logo.svg"],.forge-hero .forge-in:first-child,.forge-hero .forge-cta{animation:none!important}
+}
+
+/* ===== causa raiz do congelamento no celular (2026-12-12) =====
+   Nenhum loop depende de classe JS/rAF/timer: o gate de pausa
+   foi removido (se a liberação falhasse no webview, a entrada —
+   e loops que compartilham a classe — pausava p/ sempre).
+   Entradas usam só animation-delay CSS (já existente) e reveal
+   nasce visível. Loops da primeira dobra rodam explicitamente
+   fora de reduced-motion; em reduce as regras acima desligam. */
+@media (prefers-reduced-motion: no-preference){
+  .forge-aura,.forge-ring::before,.forge-ring::after,.forge-marquee-track,.forge-hero .text-glow,.forge-hero .forge-in:first-child,.forge-hero .forge-cta,header img[src="/logo.svg"],.voice-pulse,.forge-cta::after{animation-play-state:running}
 }
