@@ -253,3 +253,35 @@ html.anim-pending:not(.anim-ready) .forge-in,html.anim-pending:not(.anim-ready) 
   .forge-cta::after{animation:none!important}
   .reveal,.reveal .stagger-item{transition:opacity .35s ease-out!important}
 }
+
+/* ===== vida visível na primeira tela: "forja" =====
+   Diagnóstico: aura derivava 2% em 9s, anéis tracejados giravam em
+   19–26s quase invisíveis e o brilho do CTA esperava 55% do ciclo —
+   em 4s nada se mexia perceptivelmente. Agora uma brasa orbita o
+   anel, a aura respira mais forte, "Jarvis" pulsa o brilho e o
+   brilho do CTA varre logo no início do ciclo. Só transform/opacity
+   (e text-shadow no título). Segurança/demo intocados. */
+.forge-ring{border-color:oklch(0.72 0.18 158/.22)}
+.forge-ring::before{border-color:oklch(0.72 0.18 158/.28);animation-duration:14s;
+  background:radial-gradient(circle 7px at 50% 0%,oklch(0.85 0.17 90) 0 3px,oklch(0.78 0.18 90/.55) 4px,transparent 7px)}
+.forge-ring::after{border-color:oklch(0.72 0.18 158/.2);animation-duration:10s;
+  background:radial-gradient(circle 6px at 50% 100%,oklch(0.8 0.16 158) 0 2.5px,oklch(0.72 0.18 158/.5) 3.5px,transparent 6px)}
+@keyframes forge-aura-drift{0%,100%{transform:translate3d(-3.5%,1%,0) scale(1);opacity:.75}50%{transform:translate3d(3.5%,-2.5%,0) scale(1.08);opacity:1}}
+.forge-aura{animation:forge-aura-drift 5.5s ease-in-out infinite}
+.forge-hero .text-glow{animation:forge-clip .9s var(--ease-forge) both,forge-glow-pulse 2.8s ease-in-out infinite;animation-delay:calc(120ms + var(--i,0)*130ms),0s}
+@keyframes forge-glow-pulse{0%,100%{text-shadow:0 0 12px oklch(0.72 0.18 158/.35)}50%{text-shadow:0 0 30px oklch(0.72 0.18 158/.75),0 0 6px oklch(0.72 0.18 158/.6)}}
+@keyframes forge-sheen{0%{transform:translateX(-130%)}45%,100%{transform:translateX(130%)}}
+@media (hover:none){.forge-cta::after{animation-duration:3.4s}}
+.voice-pulse{animation-duration:.9s}
+/* reveal: estado escondido só existe com JS (html.anim-pending vem do
+   script do layout); sem JS nada nasce invisível/preso */
+.reveal{opacity:1;transform:none}
+html.anim-pending .reveal{opacity:0;transform:translateY(16px)}
+html.anim-pending .reveal.is-visible{opacity:1;transform:none}
+.reveal .stagger-item{opacity:1;transform:none}
+html.anim-pending .reveal .stagger-item{opacity:0;transform:translateY(20px)}
+html.anim-pending .reveal.is-visible .stagger-item{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .forge-aura,.forge-hero .text-glow{animation:none!important}
+  html.anim-pending .reveal,html.anim-pending .reveal .stagger-item{opacity:1;transform:none}
+}
