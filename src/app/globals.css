@@ -57,7 +57,7 @@
   --secondary: oklch(0.23 0.014 240);
   --secondary-foreground: oklch(0.96 0.01 150);
   --muted: oklch(0.21 0.014 240);
-  --muted-foreground: oklch(0.68 0.02 150);
+  --muted-foreground: oklch(0.73 0.02 150);
   --accent: oklch(0.27 0.04 158);
   --accent-foreground: oklch(0.96 0.01 150);
   --destructive: oklch(0.68 0.21 25);
@@ -92,7 +92,7 @@
   --secondary: oklch(0.23 0.014 240);
   --secondary-foreground: oklch(0.96 0.01 150);
   --muted: oklch(0.21 0.014 240);
-  --muted-foreground: oklch(0.68 0.02 150);
+  --muted-foreground: oklch(0.73 0.02 150);
   --accent: oklch(0.27 0.04 158);
   --accent-foreground: oklch(0.96 0.01 150);
   --destructive: oklch(0.68 0.21 25);
@@ -164,3 +164,11 @@
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
 }
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* ── refinamento UX: ritmo, estados e superfícies (identidade forja intacta) ── */
+:root{--ease-forge:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{text-rendering:optimizeLegibility;font-feature-settings:"ss01" 1}
+::selection{background:color-mix(in oklab,var(--primary) 38%,transparent);color:var(--foreground)}
+.reveal{transition:opacity .6s var(--ease-forge),transform .6s var(--ease-forge)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}

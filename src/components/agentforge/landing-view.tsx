@@ -90,15 +90,15 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
     return () => io.disconnect()
   }, [])
   return (
-    <div className="min-h-screen flex flex-col jarvis-grid">
+    <div className="min-h-screen flex flex-col jarvis-grid" id="top">
       {/* Header */}
-      <header className="border-b border-border/50 sticky top-0 z-40 bg-background">
+      <header className="border-b border-border/50 sticky top-0 z-40 bg-background/85 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src="/logo.svg" alt="" width={36} height={36} className="rounded-md" />
             <div>
               <h1 className="font-mono font-bold text-lg leading-none">AgentForge</h1>
-              <p className="text-[10px] text-muted-foreground font-mono">v0.22.1 — open source demo</p>
+              <p className="text-[11px] text-muted-foreground font-mono">v0.22.1 — open source demo</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -130,18 +130,19 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       </header>
 
       {/* Hero */}
-      <section className="flex-1 flex flex-col items-center justify-center px-4 py-16 sm:py-24 relative">
+      <main className="flex-1 flex flex-col">
+      <section className="flex-1 flex flex-col items-center justify-center px-4 py-20 sm:py-28 relative">
         <div className="max-w-4xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono">
             <span className="w-1.5 h-1.5 rounded-full bg-primary voice-pulse" />
             Open-source AI agent platform
           </div>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
+          <h2 className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-[-0.03em] leading-[1.02] text-balance">
             Build your own{" "}
             <span className="text-primary text-glow">Jarvis</span>{" "}
             
           </h2>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-[58ch] mx-auto leading-relaxed text-pretty">
             A platform that turns free APIs into tools and skills for a smart agent.
             You paste your keys, it does the rest — researches, executes and creates.
             It even runs on an old phone.
@@ -174,14 +175,14 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
           <p className="text-xs text-muted-foreground font-mono pt-2">
             Stack: Next.js 16 · Prisma · Tailwind 4 · shadcn/ui · OpenRouter
           </p>
-          <p className="text-[10px] text-amber-400/70 font-mono pt-1">
+          <p className="text-xs text-amber-300 font-mono pt-1 leading-relaxed max-w-[62ch] mx-auto">
             Free demo: 60s per reply — the agent adapts thinking, tools and code size to the time it has. Clone the repo to run it with no limit.
           </p>
         </div>
       </section>
 
       {/* Free APIs table */}
-      <section className="reveal px-4 py-12 sm:py-16 border-t border-border/40">
+      <section className="reveal px-4 py-16 sm:py-20 border-t border-border/40">
         <div className="max-w-5xl mx-auto">
           <h3 className="text-2xl font-bold text-center mb-2">
             All free. For real.
@@ -194,14 +195,14 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
             {FREE_APIS.map((api) => (
               <div
                 key={api.name}
-                className="p-4 rounded-lg border border-border/60 bg-card hover:border-primary/40 hover:-translate-y-0.5 transition duration-200"
+                className="p-5 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-accent/40 hover:-translate-y-0.5 transition duration-200 ease-out"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-mono font-semibold text-primary">{api.name}</p>
                     <p className="text-sm text-muted-foreground">{api.desc}</p>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20">
+                  <span className="text-[11px] font-mono px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
                     {api.limit}
                   </span>
                 </div>
@@ -212,7 +213,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       </section>
 
       {/* Features */}
-      <section className="reveal px-4 py-16 border-t border-border/40">
+      <section className="reveal px-4 py-16 sm:py-20 border-t border-border/40">
         <div className="max-w-6xl mx-auto">
           <h3 className="text-2xl font-bold text-center mb-2">
             What it does
@@ -224,13 +225,13 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
             {FEATURES.map((feat) => (
               <div
                 key={feat.title}
-                className="p-5 rounded-lg border border-border/60 bg-card hover:border-primary/40 hover:-translate-y-0.5 transition duration-200"
+                className="group p-6 rounded-lg border border-border/60 bg-card hover:border-primary/50 hover:bg-accent/40 hover:-translate-y-0.5 transition duration-200 ease-out"
               >
-                <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center mb-3">
+                <div className="w-10 h-10 rounded-md bg-primary/10 border border-primary/30 flex items-center justify-center mb-4 transition-colors duration-200 group-hover:bg-primary/20">
                   <feat.icon className="w-5 h-5 text-primary" />
                 </div>
                 <h4 className="font-semibold mb-1">{feat.title}</h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">{feat.desc}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-[46ch]">{feat.desc}</p>
               </div>
             ))}
           </div>
@@ -238,7 +239,7 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       </section>
 
       {/* CTA final */}
-      <section className="reveal px-4 py-16 border-t border-border/40">
+      <section className="reveal px-4 py-20 sm:py-24 border-t border-border/40">
         <div className="max-w-3xl mx-auto text-center space-y-6">
           <h3 className="text-3xl font-bold">
             Ready to try it?
@@ -259,7 +260,8 @@ export function LandingView({ onEnter }: { onEnter: () => void }) {
       </section>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-border/40 py-6 px-4">
+      </main>
+      <footer className="mt-auto border-t border-border/40 py-8 px-4">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground font-mono">
           <p>AgentForge — built with Next.js</p>
           <p>MIT License · 2026</p>
