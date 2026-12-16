@@ -6,7 +6,7 @@
 
 **Open-source AI agent platform — build your personal Jarvis.**
 
-[![CI](https://github.com/lucasgabrieldevgg/agentforge/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasgabrieldevgg/agentforge/actions/workflows/ci.yml)
+[![CI](https://github.com/lucsdevgg/agentforge/actions/workflows/ci.yml/badge.svg)](https://github.com/lucsdevgg/agentforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Version](https://img.shields.io/badge/version-0.22.1-blue.svg)](package.json)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
@@ -64,7 +64,7 @@ The interface follows an engineering-first identity: IBM Plex Sans + IBM Plex Mo
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/lucasgabrieldevgg/agentforge.git
+git clone https://github.com/lucsdevgg/agentforge.git
 cd agentforge
 
 # 2. Install dependencies
