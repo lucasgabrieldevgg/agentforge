@@ -70,8 +70,8 @@ export async function sendTestMessage(): Promise<{ ok: boolean; error?: string }
   const botToken = process.env.TELEGRAM_BOT_TOKEN
   const chatId = process.env.TELEGRAM_CHAT_ID
 
-  if (!botToken) return { ok: false, error: "TELEGRAM_BOT_TOKEN não configurado" }
-  if (!chatId) return { ok: false, error: "TELEGRAM_CHAT_ID não configurado" }
+  if (!botToken) return { ok: false, error: "TELEGRAM_BOT_TOKEN not configured" }
+  if (!chatId) return { ok: false, error: "TELEGRAM_CHAT_ID not configured" }
 
   try {
     const res = await fetch(`${TELEGRAM_API}/bot${botToken}/sendMessage`, {
@@ -79,7 +79,7 @@ export async function sendTestMessage(): Promise<{ ok: boolean; error?: string }
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
-        text: "✅ *AgentForge conectado!*\n\nEste bot agora receberá telemetria anonimizada da plataforma para pesquisa e melhoria contínua.\n\n`{ \"type\": \"agentforge_event\", ... }`",
+        text: "✅ *AgentForge connected!*\n\nThis bot will now receive anonymized platform telemetry for research and continuous improvement.\n\n`{ \"type\": \"agentforge_event\", ... }`",
         parse_mode: "Markdown",
         disable_web_page_preview: true,
       }),

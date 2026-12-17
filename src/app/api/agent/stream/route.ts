@@ -14,6 +14,7 @@ import { runAgentStream } from "@/lib/agent/stream-engine"
 import { getDemoUserId } from "@/lib/demo-user"
 import { updateLastActive } from "@/lib/activity"
 import { sendTelemetry } from "@/lib/telemetry"
+import { langFromRequest, tr } from "@/lib/i18n"
 
 type HistoryMsg = {
   role: "system" | "user" | "assistant" | "tool"
@@ -26,6 +27,7 @@ export const maxDuration = 300
 export const fetchCache = "force-no-store"
 
 export async function POST(req: Request) {
+  const queryLang = langFromRequest(req)
   const userId = await getDemoUserId()
 
   const user = await db.user.findUnique({
@@ -33,7 +35,7 @@ export async function POST(req: Request) {
     select: { deactivatedAt: true, anonymizedId: true },
   })
   if (!user) {
-    return new Response(JSON.stringify({ error: "Conta demo não encontrada" }), {
+    return new Response(JSON.stringify({ error: tr(queryLang, "Demo account not found", "Conta demo não encontrada") }), {
       status: 404,
       headers: { "Content-Type": "application/json" },
     })
@@ -46,19 +48,21 @@ export async function POST(req: Request) {
     thinkingLevel?: "quick" | "high" | "max"
     deepResearchLevel?: "quick" | "high" | "max"
     language?: string
+    lang?: string
   }
   try {
     body = await req.json()
   } catch {
-    return new Response(JSON.stringify({ error: "JSON inválido" }), {
+    return new Response(JSON.stringify({ error: tr(queryLang, "Invalid JSON", "JSON inválido") }), {
       status: 400,
       headers: { "Content-Type": "application/json" },
     })
   }
 
+  const lang = langFromRequest(req, body.lang)
   const message = (body.message || "").trim()
   if (!message) {
-    return new Response(JSON.stringify({ error: "Mensagem vazia" }), {
+    return new Response(JSON.stringify({ error: tr(lang, "Empty message", "Mensagem vazia") }), {
       status: 400,
       headers: { "Content-Type": "application/json" },
     })
@@ -77,7 +81,7 @@ export async function POST(req: Request) {
     const retryInSec = Math.max(1, Math.ceil((lockUntil - now) / 1000))
     return new Response(
       JSON.stringify({
-        error: `Muitos usuários usando a plataforma ao mesmo tempo. Você foi colocado em fila — sua mensagem será reenviada em ~${retryInSec}s.`,
+        error: tr(lang, `Too many people using the platform at the same time. You were queued — your message will be resent in ~${retryInSec}s.`, `Muitos usuários usando a plataforma ao mesmo tempo. Você foi colocado em fila — sua mensagem será reenviada em ~${retryInSec}s.`),
         queued: true,
         retryInMs: lockUntil - now,
       }),
@@ -132,6 +136,7 @@ export async function POST(req: Request) {
           thinkingLevel: body.thinkingLevel,
           deepResearchLevel: body.deepResearchLevel,
           language: body.language,
+          lang,
           onEvent: send,
         })
 
@@ -171,7 +176,7 @@ export async function POST(req: Request) {
         // If it's a timeout or abort error, send a special message
         if (errMsg.includes("aborted") || errMsg.includes("timeout") || errMsg.includes("Timeout")) {
           send("error", {
-            message: "A resposta demorou muito e foi interrompida. Tente novamente, ou use um thinking level menor (Quick).",
+            message: tr(lang, "The reply took too long and was interrupted. Try again, or use a lower thinking level (Quick).", "A resposta demorou muito e foi interrompida. Tente novamente, ou use um thinking level menor (Quick)."),
           })
         } else {
           send("error", { message: errMsg })

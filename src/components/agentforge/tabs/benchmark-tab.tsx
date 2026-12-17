@@ -16,6 +16,9 @@ import {
 import { Card } from "@/components/ui/card"
 import { Gauge, Play, Check, X, Loader2, Cpu } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 
 type TaskInfo = { index: number; id: string; label: string; category: string }
 
@@ -33,6 +36,7 @@ type TaskResult = {
 }
 
 export function BenchmarkTab() {
+  const lang = useLang()
   const [tasks, setTasks] = useState<TaskInfo[]>([])
   const [models, setModels] = useState<Array<{ id: string; name: string }>>([])
   const [model, setModel] = useState("openai/gpt-oss-20b:free")
@@ -42,11 +46,11 @@ export function BenchmarkTab() {
   const { toast } = useToast()
 
   useEffect(() => {
-    fetch("/api/benchmark")
+    fetch(`/api/benchmark?lang=${lang}`)
       .then((r) => r.json())
       .then((d) => setTasks(d.tasks || []))
       .catch(() => {})
-    fetch("/api/settings")
+    fetch(`/api/settings?lang=${lang}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.models) {
@@ -55,7 +59,7 @@ export function BenchmarkTab() {
         }
       })
       .catch(() => {})
-  }, [])
+  }, [lang])
 
   const runBenchmark = async () => {
     if (running) return
@@ -68,7 +72,7 @@ export function BenchmarkTab() {
         const res = await fetch("/api/benchmark", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ taskIndex: i, model }),
+          body: JSON.stringify({ taskIndex: i, model, lang }),
         })
         const data = await res.json()
         if (data.taskId) {
@@ -85,7 +89,7 @@ export function BenchmarkTab() {
             toolsCalled: [],
             latencyMs: 0,
             modelUsed: model,
-            replyPreview: data.error || "Falha na requisição",
+            replyPreview: data.error || tr(lang, "Request failed", "Falha na requisição"),
           })
           setResults([...collected])
         }
@@ -100,7 +104,7 @@ export function BenchmarkTab() {
           toolsCalled: [],
           latencyMs: 0,
           modelUsed: model,
-          replyPreview: "Erro de rede",
+          replyPreview: tr(lang, "Network error", "Erro de rede"),
         })
         setResults([...collected])
       }
@@ -109,8 +113,8 @@ export function BenchmarkTab() {
     setRunning(false)
     const score = collected.filter((r) => r.pass).length
     toast({
-      title: `Benchmark concluído: ${score}/${collected.length}`,
-      description: `Modelo: ${model}`,
+      title: tr(lang, `Benchmark finished: ${score}/${collected.length}`, `Benchmark concluído: ${score}/${collected.length}`),
+      description: tr(lang, `Model: ${model}`, `Modelo: ${model}`),
     })
   }
 
@@ -128,8 +132,7 @@ export function BenchmarkTab() {
         <div>
           <h2 className="text-lg font-bold">Benchmark</h2>
           <p className="text-xs text-muted-foreground">
-            Roda a bateria de tarefas pelo motor real do agente e mede uso de
-            ferramentas, resposta correta e latência.
+            {tr(lang, "Runs the task battery through the real agent engine and measures tool use, answer correctness and latency.", "Roda a bateria de tarefas pelo motor real do agente e mede uso de ferramentas, resposta correta e latência.")}
           </p>
         </div>
       </div>
@@ -157,7 +160,7 @@ export function BenchmarkTab() {
             ) : (
               <Play className="w-4 h-4 mr-1" />
             )}
-            {running ? `Rodando ${currentTask !== null ? currentTask + 1 : 0}/${tasks.length}` : "Rodar benchmark"}
+            {running ? tr(lang, `Running ${currentTask !== null ? currentTask + 1 : 0}/${tasks.length}`, `Rodando ${currentTask !== null ? currentTask + 1 : 0}/${tasks.length}`) : tr(lang, "Run benchmark", "Rodar benchmark")}
           </Button>
         </div>
         {results.length > 0 && (
@@ -165,9 +168,9 @@ export function BenchmarkTab() {
             <span className="text-lg font-bold text-primary">
               {passed}/{results.length}
             </span>
-            <span className="text-muted-foreground">aprovadas</span>
+            <span className="text-muted-foreground">{tr(lang, "passed", "aprovadas")}</span>
             <span className="text-muted-foreground">·</span>
-            <span>média {avgLatency}s</span>
+            <span>{tr(lang, "avg", "média")} {avgLatency}s</span>
           </div>
         )}
       </Card>
@@ -200,8 +203,8 @@ export function BenchmarkTab() {
               </div>
               {r && (
                 <div className="flex items-center gap-2 shrink-0 text-[10px] font-mono text-muted-foreground">
-                  {!r.toolOk && <span title="Ferramenta errada">🔧✗</span>}
-                  {!r.answerOk && <span title="Resposta incorreta">💬✗</span>}
+                  {!r.toolOk && <span title={tr(lang, "Wrong tool", "Ferramenta errada")}>🔧✗</span>}
+                  {!r.answerOk && <span title={tr(lang, "Wrong answer", "Resposta incorreta")}>💬✗</span>}
                   <span>{(r.latencyMs / 1000).toFixed(1)}s</span>
                 </div>
               )}
@@ -213,7 +216,7 @@ export function BenchmarkTab() {
       {results.length > 0 && (
         <Card className="p-3">
           <h3 className="text-xs font-mono font-semibold mb-2 text-muted-foreground">
-            DETALHES
+            {tr(lang, "DETAILS", "DETALHES")}
           </h3>
           <div className="space-y-2">
             {results.map((r) => (

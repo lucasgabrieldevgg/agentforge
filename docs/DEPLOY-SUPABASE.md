@@ -1,7 +1,7 @@
 # 🚀 Deploy do AgentForge — Passo a Passo
 
 ## ✅ O que já está pronto
-- Site publicado: https://agentforge-blue-zeta.vercel.app
+- Site publicado: https://agentforge-lucsdevgg.vercel.app
 - Cron de meia-noite configurado: `/api/cron/daily`
 - Env vars já setadas na Vercel: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `CRON_SECRET`
 
@@ -61,7 +61,7 @@ Conectar o banco de dados. Sem isso, login/signup não funcionam.
 ---
 
 ## Passo 5 — Testar (2 min)
-1. Acesse: https://agentforge-blue-zeta.vercel.app
+1. Acesse: https://agentforge-lucsdevgg.vercel.app
 2. Clique em **Criar conta**
 3. Preencha email + senha
 4. Deve logar e mostrar o dashboard
@@ -95,7 +95,7 @@ vercel --prod --token="$VERCEL_TOKEN"
 ```
 
 ## 📌 URLs importantes
-- **Site:** https://agentforge-blue-zeta.vercel.app
+- **Site:** https://agentforge-lucsdevgg.vercel.app
 - **Painel Vercel:** https://vercel.com/lukepalys-projects/agentforge
 - **Logs:** https://vercel.com/lukepalys-projects/agentforge/logs
 - **Cron jobs:** https://vercel.com/lukepalys-projects/agentforge/crons

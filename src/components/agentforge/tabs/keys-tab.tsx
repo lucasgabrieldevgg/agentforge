@@ -10,6 +10,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useToast } from "@/hooks/use-toast"
 import { useAppStore } from "@/stores/app-store"
 import { OpenRouterTutorial } from "@/components/agentforge/openrouter-tutorial"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 import {
   KeyRound,
   Trash2,
@@ -25,7 +28,8 @@ const SERVICES = [
   {
     service: "openrouter",
     name: "OpenRouter",
-    description: "LLM que conversa. Essencial — sem isso o agente não funciona.",
+    description: "The LLM that chats. Essential — without it the agent does not work.",
+    description_pt: "LLM que conversa. Essencial — sem isso o agente não funciona.",
     url: "https://openrouter.ai/keys",
     placeholder: "sk-or-v1-...",
     free: true,
@@ -34,7 +38,8 @@ const SERVICES = [
   {
     service: "gmail",
     name: "Gmail API",
-    description: "OAuth2 do Google (em breve — só demonstração por enquanto).",
+    description: "Google OAuth2 (coming soon — demo only for now).",
+    description_pt: "OAuth2 do Google (em breve — só demonstração por enquanto).",
     url: "https://console.cloud.google.com/",
     placeholder: "google-oauth-token",
     free: true,
@@ -42,7 +47,8 @@ const SERVICES = [
   {
     service: "twilio",
     name: "Twilio (WhatsApp)",
-    description: "Envia mensagens WhatsApp via Twilio (em breve).",
+    description: "Sends WhatsApp messages via Twilio (coming soon).",
+    description_pt: "Envia mensagens WhatsApp via Twilio (em breve).",
     url: "https://www.twilio.com/",
     placeholder: "AC...",
     free: false,
@@ -50,6 +56,7 @@ const SERVICES = [
 ]
 
 export function KeysTab() {
+  const lang = useLang()
   const [savedKeys, setSavedKeys] = useState<
     Array<{
       id: string
@@ -82,7 +89,7 @@ export function KeysTab() {
   const save = async (service: string) => {
     const keyValue = inputs[service]?.trim()
     if (!keyValue) {
-      toast({ title: "Chave vazia", variant: "destructive" })
+      toast({ title: tr(lang, "Empty key", "Chave vazia"), variant: "destructive" })
       return
     }
     setSaving(service)
@@ -92,13 +99,13 @@ export function KeysTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ service, keyValue }),
       })
-      if (!res.ok) throw new Error("Falha ao salvar")
-      toast({ title: "Chave salva", description: service })
+      if (!res.ok) throw new Error(tr(lang, "Failed to save", "Falha ao salvar"))
+      toast({ title: tr(lang, "Key saved", "Chave salva"), description: service })
       setInputs((prev) => ({ ...prev, [service]: "" }))
       load()
     } catch (e) {
       toast({
-        title: "Erro",
+        title: tr(lang, "Error", "Erro"),
         description: (e as Error).message,
         variant: "destructive",
       })
@@ -108,20 +115,18 @@ export function KeysTab() {
   }
 
   const remove = async (service: string) => {
-    if (!confirm(`Remover a chave de ${service}?`)) return
+    if (!confirm(tr(lang, `Remove the ${service} key?`, `Remover a chave de ${service}?`))) return
     await fetch(`/api/keys?service=${service}`, { method: "DELETE" })
-    toast({ title: "Chave removida" })
+    toast({ title: tr(lang, "Key removed", "Chave removida") })
     load()
   }
 
   return (
     <div className="p-4 sm:p-6 max-w-4xl mx-auto">
       <div className="mb-6 space-y-1">
-        <h2 className="text-2xl font-bold">API Keys</h2>
+        <h2 className="text-2xl font-bold">{tr(lang, "API Keys", "Chaves de API")}</h2>
         <p className="text-muted-foreground text-sm">
-          Suas chaves ficam salvas no banco de dados do AgentForge. Em produção,
-          recomendamos criptografá-las. Cada usuário usa suas próprias chaves — a
-          plataforma não paga por chamadas.
+          {tr(lang, "Your keys are saved in the AgentForge database. In production, we recommend encrypting them. Each user uses their own keys — the platform does not pay for calls.", "Suas chaves ficam salvas no banco de dados do AgentForge. Em produção, recomendamos criptografá-las. Cada usuário usa suas próprias chaves — a plataforma não paga por chamadas.")}
         </p>
       </div>
 
@@ -129,9 +134,9 @@ export function KeysTab() {
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
           <div className="text-sm space-y-1">
-            <p className="font-semibold">Comece pela OpenRouter</p>
+            <p className="font-semibold">{tr(lang, "Start with OpenRouter", "Comece pela OpenRouter")}</p>
             <p className="text-muted-foreground">
-              É a única chave obrigatória. Crie uma conta gratuita em{" "}
+              {tr(lang, "It is the only required key. Create a free account at", "É a única chave obrigatória. Crie uma conta gratuita em")}{" "}
               <a
                 href="https://openrouter.ai/keys"
                 target="_blank"
@@ -140,7 +145,7 @@ export function KeysTab() {
               >
                 openrouter.ai/keys
               </a>{" "}
-              e cole abaixo. Depois ative as integrações que quiser.
+              {tr(lang, "and paste it below. Then enable the tools you want.", "e cole abaixo. Depois ative as integrações que quiser.")}
             </p>
             <Button
               variant="outline"
@@ -148,7 +153,7 @@ export function KeysTab() {
               className="mt-2 text-xs"
               onClick={() => setActiveTab("integrations")}
             >
-              Ver integrações
+              {tr(lang, "View tools", "Ver integrações")}
             </Button>
           </div>
         </div>
@@ -175,20 +180,20 @@ export function KeysTab() {
                       </h4>
                       {svc.required && (
                         <Badge variant="outline" className="text-[9px] py-0 px-1 text-primary border-primary/30">
-                          OBRIGATÓRIO
+                          {tr(lang, "REQUIRED", "OBRIGATÓRIO")}
                         </Badge>
                       )}
                       {svc.free ? (
                         <Badge variant="outline" className="text-[9px] py-0 px-1">
-                          GRÁTIS
+                          {tr(lang, "FREE", "GRÁTIS")}
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="text-[9px] py-0 px-1">
-                          PAGO
+                          {tr(lang, "PAID", "PAGO")}
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">{svc.description}</p>
+                    <p className="text-xs text-muted-foreground">{tr(lang, svc.description, svc.description_pt)}</p>
                   </div>
                   <a
                     href={svc.url}
@@ -196,7 +201,7 @@ export function KeysTab() {
                     rel="noopener noreferrer"
                     className="text-xs text-primary hover:underline font-mono flex items-center gap-1 shrink-0"
                   >
-                    Pegar chave
+                    {tr(lang, "Get a key", "Pegar chave")}
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
@@ -207,13 +212,14 @@ export function KeysTab() {
                       <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                       <span className="truncate">{saved.masked}</span>
                       <span className="text-xs text-muted-foreground shrink-0">
-                        · salva em {new Date(saved.createdAt).toLocaleDateString("pt-BR")}
+                        · {tr(lang, "saved on", "salva em")} {new Date(saved.createdAt).toLocaleDateString(lang === "pt-BR" ? "pt-BR" : "en-US")}
                       </span>
                     </div>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => remove(svc.service)}
+                      aria-label={tr(lang, "Remove key", "Remover chave")}
                       className="text-muted-foreground hover:text-destructive shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -223,7 +229,7 @@ export function KeysTab() {
 
                 <div className="space-y-2">
                   <Label htmlFor={`key-${svc.service}`} className="text-xs font-mono">
-                    {saved ? "Atualizar chave (opcional)" : "Cole sua chave aqui"}
+                    {saved ? tr(lang, "Update key (optional)", "Atualizar chave (opcional)") : tr(lang, "Paste your key here", "Cole sua chave aqui")}
                   </Label>
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1">
@@ -248,6 +254,7 @@ export function KeysTab() {
                             [svc.service]: !prev[svc.service],
                           }))
                         }
+                        aria-label={showKey[svc.service] ? tr(lang, "Hide key", "Ocultar chave") : tr(lang, "Show key", "Mostrar chave")}
                         className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
                         {showKey[svc.service] ? (
@@ -262,7 +269,7 @@ export function KeysTab() {
                       disabled={saving === svc.service || !inputs[svc.service]?.trim()}
                     >
                       <Save className="w-4 h-4 mr-1" />
-                      Salvar
+                      {tr(lang, "Save", "Salvar")}
                     </Button>
                   </div>
                 </div>

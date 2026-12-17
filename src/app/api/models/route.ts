@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { getDemoUserId } from "@/lib/demo-user"
-import { isDemoMode, DEMO_KEYS_MESSAGE } from "@/lib/demo-mode"
+import { isDemoMode, demoKeysMessage } from "@/lib/demo-mode"
+import { langFromRequest, tr } from "@/lib/i18n"
 
-export async function GET() {
+export async function GET(req: Request) {
+  const lang = langFromRequest(req)
   if (isDemoMode()) {
-    return NextResponse.json({ error: DEMO_KEYS_MESSAGE, models: [] })
+    return NextResponse.json({ error: demoKeysMessage(lang), models: [] })
   }
   const userId = await getDemoUserId()
   const apiKeyRow = await db.apiKey.findUnique({
@@ -13,7 +15,7 @@ export async function GET() {
   })
 
   if (!apiKeyRow?.keyValue) {
-    return NextResponse.json({ error: "OpenRouter key não configurada", models: [] })
+    return NextResponse.json({ error: tr(lang, "OpenRouter key not configured", "OpenRouter key não configurada"), models: [] })
   }
 
   try {

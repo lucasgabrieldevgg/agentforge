@@ -15,6 +15,9 @@ import {
 import type { Artifact, WorkspaceFile } from "@/stores/project-store"
 import { useToast } from "@/hooks/use-toast"
 import { extractArtifacts } from "@/components/agentforge/artifact-card"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 
 // Combines multiple files into a single HTML document for preview
 function combineFilesToHtml(files: Array<{ name: string; language: string; content: string }>): string {
@@ -61,6 +64,7 @@ export function ProjectPreview({
   workspaceFiles: WorkspaceFile[]
   onClose: () => void
 }) {
+  const lang = useLang()
   const [view, setView] = useState<"preview" | "code">("preview")
   const [selectedFile, setSelectedFile] = useState<string | null>(null)
   const [iframeKey, setIframeKey] = useState(0)
@@ -98,7 +102,7 @@ export function ProjectPreview({
       a.download = "project.html"
       a.click()
       URL.revokeObjectURL(url)
-      toast({ title: "HTML combinado baixado" })
+      toast({ title: tr(lang, "Combined HTML downloaded", "HTML combinado baixado") })
     } else {
       // Download as JSON
       const blob = new Blob([JSON.stringify(allFiles, null, 2)], { type: "application/json" })
@@ -108,7 +112,7 @@ export function ProjectPreview({
       a.download = "project-files.json"
       a.click()
       URL.revokeObjectURL(url)
-      toast({ title: "Arquivos baixados (JSON)" })
+      toast({ title: tr(lang, "Files downloaded (JSON)", "Arquivos baixados (JSON)") })
     }
   }
 
@@ -125,9 +129,9 @@ export function ProjectPreview({
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border/50 bg-background shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <Globe className="w-5 h-5 text-primary shrink-0" />
-          <h2 className="font-mono font-bold text-sm truncate">Preview do Projeto</h2>
+          <h2 className="font-mono font-bold text-sm truncate">{tr(lang, "Project Preview", "Preview do Projeto")}</h2>
           <Badge variant="outline" className="text-[9px] py-0 px-1 shrink-0">
-            {allFiles.length} arquivos
+            {allFiles.length} {tr(lang, "files", "arquivos")}
           </Badge>
         </div>
         <div className="flex items-center gap-1">
@@ -147,7 +151,7 @@ export function ProjectPreview({
             onClick={() => setView("code")}
           >
             <Code2 className="w-3.5 h-3.5 mr-1" />
-            Código
+            {tr(lang, "Code", "Código")}
           </Button>
           {view === "preview" && canPreview && (
             <Button
@@ -155,7 +159,7 @@ export function ProjectPreview({
               variant="ghost"
               className="font-mono text-xs h-7"
               onClick={() => setIframeKey((k) => k + 1)}
-              title="Recarregar preview"
+              title={tr(lang, "Reload preview", "Recarregar preview")}
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </Button>
@@ -166,7 +170,7 @@ export function ProjectPreview({
               variant="ghost"
               className="font-mono text-xs h-7"
               onClick={handleOpenInNewTab}
-              title="Abrir em nova aba"
+              title={tr(lang, "Open in a new tab", "Abrir em nova aba")}
             >
               <ExternalLink className="w-3.5 h-3.5" />
             </Button>
@@ -178,9 +182,9 @@ export function ProjectPreview({
             onClick={handleDownloadAll}
           >
             <Download className="w-3.5 h-3.5 mr-1" />
-            Baixar
+            {tr(lang, "Download", "Baixar")}
           </Button>
-          <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onClose}>
+          <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onClose} aria-label={tr(lang, "Close preview", "Fechar preview")}>
             <X className="w-4 h-4" />
           </Button>
         </div>
@@ -202,8 +206,8 @@ export function ProjectPreview({
               <div className="flex-1 flex items-center justify-center text-muted-foreground text-sm">
                 <div className="text-center space-y-2">
                   <Code2 className="w-12 h-12 mx-auto opacity-50" />
-                  <p>Nenhum arquivo HTML/JS/CSS para preview.</p>
-                  <p className="text-xs">Gere código no chat ou adicione arquivos no workspace.</p>
+                  <p>{tr(lang, "No HTML/JS/CSS file to preview.", "Nenhum arquivo HTML/JS/CSS para preview.")}</p>
+                  <p className="text-xs">{tr(lang, "Generate code in chat or add files in the workspace.", "Gere código no chat ou adicione arquivos no workspace.")}</p>
                 </div>
               </div>
             )}
@@ -233,7 +237,7 @@ export function ProjectPreview({
                 </pre>
               ) : (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-                  Selecione um arquivo
+                  {tr(lang, "Select a file", "Selecione um arquivo")}
                 </div>
               )}
             </div>

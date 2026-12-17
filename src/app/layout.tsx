@@ -3,8 +3,8 @@ import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
-// Identidade FORJA: IBM Plex — tipografia de engenharia (IBM/Bauhaus),
-// nada de fonte-default-de-template (Geist/Inter).
+// FORGE identity: IBM Plex — engineering typography (IBM/Bauhaus),
+// no template-default font (Geist/Inter).
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",
   subsets: ["latin"],
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "AgentForge — Open-source AI agent platform",
     description: "Build your own Jarvis. Open source, free, with skills and tools.",
-    url: "https://agentforge-blue-zeta.vercel.app",
+    url: "https://agentforge-lucsdevgg.vercel.app",
     siteName: "AgentForge",
     type: "website",
   },

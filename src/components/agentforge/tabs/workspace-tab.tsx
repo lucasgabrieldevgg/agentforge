@@ -22,6 +22,9 @@ import {
 import { useProjectStore, type WorkspaceFile } from "@/stores/project-store"
 import { useToast } from "@/hooks/use-toast"
 import { PythonRunner } from "@/components/agentforge/python-runner"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 
 const LANGUAGE_ICONS: Record<string, typeof FileCode> = {
   javascript: FileCode,
@@ -38,6 +41,7 @@ const LANGUAGE_ICONS: Record<string, typeof FileCode> = {
 }
 
 export function WorkspaceTab() {
+  const lang = useLang()
   const {
     projects,
     activeProjectId,
@@ -66,16 +70,16 @@ export function WorkspaceTab() {
         if (existing) {
           // Update content
           updateWorkspaceFile(activeProjectId, existing.id, { content: detail.content })
-          toast({ title: "Arquivo atualizado", description: detail.name })
+          toast({ title: tr(lang, "File updated", "Arquivo atualizado"), description: detail.name })
         } else {
           addWorkspaceFile(activeProjectId, detail)
-          toast({ title: "Arquivo adicionado", description: detail.name })
+          toast({ title: tr(lang, "File added", "Arquivo adicionado"), description: detail.name })
         }
       }
     }
     window.addEventListener("agentforge:add-to-workspace", handler)
     return () => window.removeEventListener("agentforge:add-to-workspace", handler)
-  }, [activeProjectId, files, addWorkspaceFile, updateWorkspaceFile, toast])
+  }, [activeProjectId, files, addWorkspaceFile, updateWorkspaceFile, toast, lang])
 
   const handleCreate = () => {
     if (!activeProjectId || !newFileName.trim()) return
@@ -87,7 +91,7 @@ export function WorkspaceTab() {
       language: extToLang(ext),
       content: "",
     })
-    toast({ title: "Arquivo criado", description: name })
+    toast({ title: tr(lang, "File created", "Arquivo criado"), description: name })
     setNewFileName("")
     setShowCreate(false)
   }
@@ -105,7 +109,7 @@ export function WorkspaceTab() {
 
   const handleDownloadAll = () => {
     if (files.length === 0) {
-      toast({ title: "Nenhum arquivo", variant: "destructive" })
+      toast({ title: tr(lang, "No files", "Nenhum arquivo"), variant: "destructive" })
       return
     }
     // Create a simple JSON export of all files
@@ -120,7 +124,7 @@ export function WorkspaceTab() {
     a.download = `workspace-${activeProject?.name || "export"}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast({ title: "Workspace exportado" })
+    toast({ title: tr(lang, "Workspace exported", "Workspace exportado") })
   }
 
   const handleSaveEdit = () => {
@@ -130,7 +134,7 @@ export function WorkspaceTab() {
       name: editingFile.name,
     })
     setEditingFile(null)
-    toast({ title: "Arquivo salvo" })
+    toast({ title: tr(lang, "File saved", "Arquivo salvo") })
   }
 
   if (!activeProject) {
@@ -138,7 +142,7 @@ export function WorkspaceTab() {
       <div className="p-4 sm:p-6 max-w-3xl mx-auto">
         <Card className="p-12 text-center space-y-4">
           <FolderOpen className="w-16 h-16 text-muted-foreground mx-auto opacity-50" />
-          <p className="text-muted-foreground">Selecione um projeto para ver seu workspace</p>
+          <p className="text-muted-foreground">{tr(lang, "Select a project to see its workspace", "Selecione um projeto para ver seu workspace")}</p>
         </Card>
       </div>
     )
@@ -154,18 +158,17 @@ export function WorkspaceTab() {
               Workspace
             </h2>
             <p className="text-muted-foreground text-sm">
-              Arquivos do projeto <strong>{activeProject.name}</strong>. Código gerado pela IA
-              pode ser adicionado aqui. Tudo salvo no navegador.
+              {tr(lang, "Files of project", "Arquivos do projeto")} <strong>{activeProject.name}</strong>. {tr(lang, "AI-generated code can be added here. Everything is saved in your browser.", "Código gerado pela IA pode ser adicionado aqui. Tudo salvo no navegador.")}
             </p>
           </div>
           <div className="flex gap-2 shrink-0">
             <Button variant="outline" size="sm" onClick={handleDownloadAll} className="font-mono text-xs">
               <Download className="w-3.5 h-3.5 mr-1" />
-              <span className="hidden sm:inline">Baixar tudo</span>
+              <span className="hidden sm:inline">{tr(lang, "Download all", "Baixar tudo")}</span>
             </Button>
             <Button size="sm" onClick={() => setShowCreate(!showCreate)} className="font-mono">
               <Plus className="w-4 h-4 mr-1" />
-              Novo
+              {tr(lang, "New", "Novo")}
             </Button>
           </div>
         </div>
@@ -173,10 +176,10 @@ export function WorkspaceTab() {
         {showCreate && (
           <Card className="p-4 space-y-3">
             <div className="space-y-2">
-              <Label htmlFor="new-file-name">Nome do arquivo (com extensão)</Label>
+              <Label htmlFor="new-file-name">{tr(lang, "File name (with extension)", "Nome do arquivo (com extensão)")}</Label>
               <Input
                 id="new-file-name"
-                placeholder="ex: main.py, index.html, styles.css"
+                placeholder={tr(lang, "e.g. main.py, index.html, styles.css", "ex: main.py, index.html, styles.css")}
                 value={newFileName}
                 onChange={(e) => setNewFileName(e.target.value)}
                 onKeyDown={(e) => {
@@ -189,10 +192,10 @@ export function WorkspaceTab() {
             <div className="flex gap-2">
               <Button onClick={handleCreate} disabled={!newFileName.trim()} size="sm">
                 <Check className="w-3.5 h-3.5 mr-1" />
-                Criar
+                {tr(lang, "Create", "Criar")}
               </Button>
               <Button variant="outline" onClick={() => setShowCreate(false)} size="sm">
-                Cancelar
+                {tr(lang, "Cancel", "Cancelar")}
               </Button>
             </div>
           </Card>
@@ -205,15 +208,14 @@ export function WorkspaceTab() {
             <FileCode className="w-8 h-8 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold">Workspace vazio</h3>
+            <h3 className="text-lg font-semibold">{tr(lang, "Empty workspace", "Workspace vazio")}</h3>
             <p className="text-muted-foreground text-sm mt-1 max-w-md mx-auto">
-              Crie arquivos manualmente ou adicione código gerado pela IA clicando em
-              "Workspace" nos artefatos do chat.
+              {tr(lang, "Create files manually or add AI-generated code by clicking \"Workspace\" on chat artifacts.", "Crie arquivos manualmente ou adicione código gerado pela IA clicando em \"Workspace\" nos artefatos do chat.")}
             </p>
           </div>
           <Button onClick={() => setShowCreate(true)} className="font-mono">
             <Plus className="w-4 h-4 mr-1" />
-            Criar primeiro arquivo
+            {tr(lang, "Create first file", "Criar primeiro arquivo")}
           </Button>
         </Card>
       ) : (
@@ -232,7 +234,7 @@ export function WorkspaceTab() {
                       <Badge variant="outline" className="text-[9px] py-0 px-1">
                         {file.language}
                       </Badge>
-                      <span>{file.content.split("\n").length} linhas</span>
+                      <span>{file.content.split("\n").length} {tr(lang, "lines", "linhas")}</span>
                       <span>{file.content.length} chars</span>
                     </div>
                   </div>
@@ -244,7 +246,7 @@ export function WorkspaceTab() {
                       variant="ghost"
                       className="h-7 w-7 text-emerald-400"
                       onClick={() => setRunFile(file)}
-                      title="Rodar (Pyodide, no navegador)"
+                      title={tr(lang, "Run (Pyodide, in the browser)", "Rodar (Pyodide, no navegador)")}
                     >
                       <Play className="w-3.5 h-3.5" />
                     </Button>
@@ -263,7 +265,7 @@ export function WorkspaceTab() {
                     variant="ghost"
                     className="h-7 w-7"
                     onClick={() => setEditingFile(file)}
-                    title="Editar"
+                    title={tr(lang, "Edit", "Editar")}
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </Button>
@@ -272,7 +274,7 @@ export function WorkspaceTab() {
                     variant="ghost"
                     className="h-7 w-7"
                     onClick={() => handleDownload(file)}
-                    title="Baixar"
+                    title={tr(lang, "Download", "Baixar")}
                   >
                     <Download className="w-3.5 h-3.5" />
                   </Button>
@@ -281,12 +283,12 @@ export function WorkspaceTab() {
                     variant="ghost"
                     className="h-7 w-7 text-muted-foreground hover:text-destructive"
                     onClick={() => {
-                      if (activeProjectId && confirm(`Excluir ${file.name}?`)) {
+                      if (activeProjectId && confirm(tr(lang, `Delete ${file.name}?`, `Excluir ${file.name}?`))) {
                         deleteWorkspaceFile(activeProjectId, file.id)
-                        toast({ title: "Arquivo excluído" })
+                        toast({ title: tr(lang, "File deleted", "Arquivo excluído") })
                       }
                     }}
-                    title="Excluir"
+                    title={tr(lang, "Delete", "Excluir")}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
@@ -355,7 +357,7 @@ export function WorkspaceTab() {
               <div className="flex gap-2">
                 <Button size="sm" onClick={handleSaveEdit}>
                   <Check className="w-3.5 h-3.5 mr-1" />
-                  Salvar
+                  {tr(lang, "Save", "Salvar")}
                 </Button>
                 <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingFile(null)}>
                   <X className="w-4 h-4" />
@@ -366,7 +368,7 @@ export function WorkspaceTab() {
               value={editingFile.content}
               onChange={(e) => setEditingFile({ ...editingFile, content: e.target.value })}
               className="flex-1 p-4 text-xs font-mono bg-card/40 border-0 outline-none resize-none"
-              placeholder="Escreva o código aqui..."
+              placeholder={tr(lang, "Write the code here...", "Escreva o código aqui...")}
               autoFocus
             />
           </Card>

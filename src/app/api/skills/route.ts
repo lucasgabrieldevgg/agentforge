@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { SKILLS } from "@/lib/skills/registry"
+import { SKILLS, localizeSkill } from "@/lib/skills/registry"
+import { langFromRequest, tr } from "@/lib/i18n"
 import { getDemoUserId } from "@/lib/demo-user"
 import { updateLastActive } from "@/lib/activity"
 
-export async function GET() {
+export async function GET(req: Request) {
+  const lang = langFromRequest(req)
   const userId = await getDemoUserId()
   const userIntegrations = await db.integration.findMany({ where: { userId } })
   const skillIntegrations = userIntegrations.filter((i) => i.service.startsWith("skill:"))
@@ -12,7 +14,7 @@ export async function GET() {
     skillIntegrations.filter((i) => i.enabled).map((i) => i.service.replace("skill:", ""))
   )
 
-  const skills = SKILLS.map((s) => ({
+  const skills = SKILLS.map((raw) => localizeSkill(raw, lang)).map((s) => ({
     name: s.name,
     display_name: s.display_name,
     description: s.description,
@@ -34,9 +36,12 @@ export async function GET() {
 export async function POST(req: Request) {
   const userId = await getDemoUserId()
   const body = await req.json().catch(() => ({}))
-  const { skillName, enabled } = body as { skillName: string; enabled: boolean }
+  const { skillName, enabled } = body as { skillName: string; enabled: boolean; lang?: string }
   if (!skillName) {
-    return NextResponse.json({ error: "skillName obrigatório" }, { status: 400 })
+    return NextResponse.json(
+      { error: tr(langFromRequest(req, (body as { lang?: string }).lang), "skillName is required", "skillName obrigatório") },
+      { status: 400 }
+    )
   }
   const service = `skill:${skillName}`
   const existing = await db.integration.findUnique({

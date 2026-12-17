@@ -14,6 +14,9 @@ import {
 } from "@/components/ui/dialog"
 import { Play, Loader2, Send, TerminalSquare, RotateCcw } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useLang } from "@/stores/lang-store"
+import { tr, type Lang } from "@/lib/i18n"
+
 
 declare global {
   interface Window {
@@ -25,12 +28,12 @@ declare global {
 const PYODIDE_VERSION = "0.26.4"
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`
 
-function getPyodide(): Promise<any> {
+function getPyodide(lang: Lang): Promise<any> {
   if (window.__agentforgePyodide) return window.__agentforgePyodide
   const promise = new Promise<any>((resolve, reject) => {
     const existing = document.querySelector(`script[data-pyodide="${PYODIDE_VERSION}"]`)
     const finish = () => {
-      if (!window.loadPyodide) return reject(new Error("Pyodide não carregou"))
+      if (!window.loadPyodide) return reject(new Error(tr(lang, "Pyodide did not load", "Pyodide não carregou")))
       resolve(window.loadPyodide({ indexURL: PYODIDE_URL }))
     }
     if (existing) {
@@ -41,7 +44,7 @@ function getPyodide(): Promise<any> {
     script.src = `${PYODIDE_URL}pyodide.js`
     script.dataset.pyodide = PYODIDE_VERSION
     script.onload = finish
-    script.onerror = () => reject(new Error("Falha ao baixar o Pyodide (CDN)"))
+    script.onerror = () => reject(new Error(tr(lang, "Failed to download Pyodide (CDN)", "Falha ao baixar o Pyodide (CDN)")))
     document.head.appendChild(script)
   })
   window.__agentforgePyodide = promise
@@ -59,6 +62,7 @@ export function PythonRunner({
   initialCode: string
   filename: string
 }) {
+  const lang = useLang()
   const [code, setCode] = useState(initialCode)
   const [running, setRunning] = useState(false)
   const [loadingRuntime, setLoadingRuntime] = useState(false)
@@ -77,7 +81,7 @@ export function PythonRunner({
     let stderr = ""
     try {
       setLoadingRuntime(true)
-      const pyodide = await getPyodide()
+      const pyodide = await getPyodide(lang)
       setLoadingRuntime(false)
       pyodide.setStdout({ batched: (s: string) => (stdout += s + "\n") })
       pyodide.setStderr({ batched: (s: string) => (stderr += s + "\n") })
@@ -87,7 +91,7 @@ export function PythonRunner({
       let out = stdout
       if (stderr) out += (out ? "\n" : "") + stderr
       if (result !== undefined && result !== null) out += (out ? "\n" : "") + `→ ${String(result)}`
-      setOutput(out.trim() || "(sem saída)")
+      setOutput(out.trim() || tr(lang, "(no output)", "(sem saída)"))
     } catch (e) {
       setLoadingRuntime(false)
       const msg = (e as Error).message || String(e)
@@ -99,7 +103,7 @@ export function PythonRunner({
 
   const sendToAgent = () => {
     if (!output) return
-    const text = `Rodei o arquivo ${filename} no executor Python da plataforma. Saída:\n\`\`\`\n${output.slice(0, 4000)}\n\`\`\`\n`
+    const text = tr(lang, `I ran the file ${filename} in the platform Python runner. Output:\n\`\`\`\n${output.slice(0, 4000)}\n\`\`\`\n`, `Rodei o arquivo ${filename} no executor Python da plataforma. Saída:\n\`\`\`\n${output.slice(0, 4000)}\n\`\`\`\n`)
     // Persist so the chat tab can pick it up even when it's not mounted yet
     // (the event only works when the chat is already on screen).
     try {
@@ -109,8 +113,8 @@ export function PythonRunner({
     }
     window.dispatchEvent(new CustomEvent("agentforge:prefill", { detail: text }))
     toast({
-      title: "Saída enviada pro chat",
-      description: "O agente vai receber o resultado da execução como contexto.",
+      title: tr(lang, "Output sent to chat", "Saída enviada pro chat"),
+      description: tr(lang, "The agent will receive the run result as context.", "O agente vai receber o resultado da execução como contexto."),
     })
     onOpenChange(false)
   }
@@ -125,8 +129,7 @@ export function PythonRunner({
           </DialogTitle>
         </DialogHeader>
         <p className="text-xs text-muted-foreground">
-          Roda localmente no seu navegador (Pyodide/WASM) — sem servidor, sem chave, sem custo.
-          Stdin e bibliotecas nativas não são suportados.
+          {tr(lang, "Runs locally in your browser (Pyodide/WASM) — no server, no key, no cost. Stdin and native libraries are not supported.", "Roda localmente no seu navegador (Pyodide/WASM) — sem servidor, sem chave, sem custo. Stdin e bibliotecas nativas não são suportados.")}
         </p>
         <textarea
           value={code}
@@ -141,7 +144,7 @@ export function PythonRunner({
             ) : (
               <Play className="w-4 h-4 mr-1" />
             )}
-            {running ? (loadingRuntime ? "Carregando Python…" : "Executando…") : "Executar"}
+            {running ? (loadingRuntime ? tr(lang, "Loading Python…", "Carregando Python…") : tr(lang, "Running…", "Executando…")) : tr(lang, "Run", "Executar")}
           </Button>
           <Button
             size="sm"
@@ -153,7 +156,7 @@ export function PythonRunner({
             }}
           >
             <RotateCcw className="w-3 h-3 mr-1" />
-            Restaurar
+            {tr(lang, "Restore", "Restaurar")}
           </Button>
           {output !== null && (
             <Button
@@ -163,7 +166,7 @@ export function PythonRunner({
               onClick={sendToAgent}
             >
               <Send className="w-3 h-3 mr-1" />
-              Enviar saída pro agente
+              {tr(lang, "Send output to agent", "Enviar saída pro agente")}
             </Button>
           )}
         </div>

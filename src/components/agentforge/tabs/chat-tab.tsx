@@ -18,6 +18,9 @@ import { useAppStore } from "@/stores/app-store"
 import { ArtifactCard, extractArtifacts, stripCodeBlocks } from "@/components/agentforge/artifact-card"
 import { ProjectPreview } from "@/components/agentforge/project-preview"
 import { SkillsMenu } from "@/components/agentforge/skills-menu"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 import {
   Send,
   Trash2,
@@ -64,6 +67,12 @@ type Msg = {
 }
 
 const SUGGESTIONS = [
+  "What time is it?",
+  "What is 15% of 230?",
+  "Who was Alan Turing?",
+  "Translate 'good morning' into 5 languages",
+]
+const SUGGESTIONS_PT = [
   "Que horas são?",
   "Quanto é 15% de 230?",
   "Quem foi Alan Turing?",
@@ -71,6 +80,7 @@ const SUGGESTIONS = [
 ]
 
 export function ChatTab() {
+  const lang = useLang()
   const {
     projects,
     activeProjectId,
@@ -158,24 +168,24 @@ export function ChatTab() {
   const thinkingLevel = activeProject?.settings.thinkingLevel ?? "quick"
   const deepResearchLevel = activeProject?.settings.deepResearchLevel ?? "high"
   const preferredModel = activeProject?.settings.model ?? "openai/gpt-oss-20b:free"
-  const language = activeProject?.settings.language ?? "auto"
+  const language = activeProject?.settings.language ?? (lang === "pt-BR" ? "pt" : "en")
 
   useEffect(() => {
     setHydrated(true)
-    fetch("/api/settings")
+    fetch(`/api/settings?lang=${lang}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.models) setModels(d.models)
         if (d.demoMode !== undefined) setDemoMode(Boolean(d.demoMode))
       })
       .catch(() => {})
-    fetch("/api/skills")
+    fetch(`/api/skills?lang=${lang}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.skills) setSkills(d.skills)
       })
       .catch(() => {})
-    fetch("/api/models")
+    fetch(`/api/models?lang=${lang}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.models) setApiModels(d.models)
@@ -213,7 +223,7 @@ export function ChatTab() {
       window.removeEventListener("agentforge:open-preview-with-artifact", openPreviewWithArtifact)
       document.removeEventListener("click", closeModelPicker)
     }
-  }, [])
+  }, [lang])
 
   // Track if we should auto-scroll: true on new message, false when user scrolls up
   const shouldAutoScrollRef = useRef(true)
@@ -308,6 +318,7 @@ export function ChatTab() {
             thinkingLevel,
             deepResearchLevel,
             language,
+            lang,
             model: preferredModel,
           }),
         })
@@ -318,8 +329,8 @@ export function ChatTab() {
           if (err?.queued && err.retryInMs) {
             const waitMs = Math.min(60_000, Number(err.retryInMs) + 1500)
             toast({
-              title: "⏳ Fila — outra pessoa está usando a plataforma",
-              description: `Sua mensagem será enviada automaticamente em ~${Math.ceil(waitMs / 1000)}s.`,
+              title: tr(lang, "⏳ Queue — someone else is using the platform", "⏳ Fila — outra pessoa está usando a plataforma"),
+              description: tr(lang, `Your message will be sent automatically in ~${Math.ceil(waitMs / 1000)}s.`, `Sua mensagem será enviada automaticamente em ~${Math.ceil(waitMs / 1000)}s.`),
             })
             await new Promise((r) => setTimeout(r, waitMs))
             res = await fetch("/api/agent/stream", {
@@ -338,12 +349,12 @@ export function ChatTab() {
         }
 
         if (!res.ok) {
-          const err = await res.json().catch(() => ({ error: "Erro no agente" }))
-          throw new Error(err.error || "Erro no agente")
+          const err = await res.json().catch(() => ({ error: tr(lang, "Agent error", "Erro no agente") }))
+          throw new Error(err.error || tr(lang, "Agent error", "Erro no agente"))
         }
 
         const reader = res.body?.getReader()
-        if (!reader) throw new Error("Sem stream")
+        if (!reader) throw new Error(tr(lang, "No stream", "Sem stream"))
 
         const decoder = new TextDecoder()
         let buffer = ""
@@ -457,9 +468,9 @@ export function ChatTab() {
                     toast({
                       title:
                         savedArtifacts.length === 1
-                          ? `📄 ${savedArtifacts[0].filename} salvo no Workspace`
-                          : `📄 ${savedArtifacts.length} arquivos salvos no Workspace`,
-                      description: "Abra a aba Workspace pra ver, editar, rodar ou baixar.",
+                          ? tr(lang, `📄 ${savedArtifacts[0].filename} saved to Workspace`, `📄 ${savedArtifacts[0].filename} salvo no Workspace`)
+                          : tr(lang, `📄 ${savedArtifacts.length} files saved to Workspace`, `📄 ${savedArtifacts.length} arquivos salvos no Workspace`),
+                      description: tr(lang, "Open the Workspace tab to view, edit, run or download.", "Abra a aba Workspace pra ver, editar, rodar ou baixar."),
                     })
                   }
                 } else if (currentEvent === "error") {
@@ -476,23 +487,23 @@ export function ChatTab() {
         // by a timeout. Mark as done with what we have + warning.
         if (!receivedDone && fullReply) {
           persistAiMsg({
-            content: fullReply + "\n\n⚠️ **Aviso:** A resposta foi interrompida por timeout. O código pode estar incompleto. Tente novamente com thinking level Quick, ou peça algo mais simples.",
+            content: fullReply + tr(lang, "\n\n⚠️ **Warning:** The reply was interrupted by a timeout. The code may be incomplete. Try again with Quick thinking level, or ask for something simpler.", "\n\n⚠️ **Aviso:** A resposta foi interrompida por timeout. O código pode estar incompleto. Tente novamente com thinking level Quick, ou peça algo mais simples."),
             streaming: false,
           })
         } else if (!receivedDone) {
           persistAiMsg({
-            content: "⚠️ A resposta foi interrompida por timeout. Tente novamente com thinking level Quick, ou simplifique seu pedido.",
+            content: tr(lang, "⚠️ The reply was interrupted by a timeout. Try again with Quick thinking level, or simplify your request.", "⚠️ A resposta foi interrompida por timeout. Tente novamente com thinking level Quick, ou simplifique seu pedido."),
             streaming: false,
           })
         }
 
       } catch (e) {
         updateMessage(projectId, aiMsgId, {
-          content: `Erro: ${(e as Error).message}`,
+          content: tr(lang, `Error: ${(e as Error).message}`, `Erro: ${(e as Error).message}`),
           streaming: false,
         })
         toast({
-          title: "Erro",
+          title: tr(lang, "Error", "Erro"),
           description: (e as Error).message,
           variant: "destructive",
         })
@@ -500,7 +511,7 @@ export function ChatTab() {
         setLoading(false)
       }
     },
-    [loading, messages, toast, thinkingLevel, preferredModel, activeProjectId, addMessage, updateMessage, createProject]
+    [loading, messages, toast, thinkingLevel, deepResearchLevel, language, lang, preferredModel, activeProjectId, addMessage, updateMessage, createProject, addWorkspaceFile, updateWorkspaceFile]
   )
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -511,7 +522,7 @@ export function ChatTab() {
   const clearChat = () => {
     if (!activeProjectId) return
     clearMessages(activeProjectId)
-    toast({ title: "Conversa limpa" })
+    toast({ title: tr(lang, "Conversation cleared", "Conversa limpa") })
   }
 
   const changeDeepResearchLevel = (level: "quick" | "high" | "max") => {
@@ -522,9 +533,9 @@ export function ChatTab() {
     toast({
       title: "Deep Research: " + names[level],
       description: {
-        quick: "Rápido: 1 idioma, sem relacionados.",
-        high: "Profundo: 3 idiomas + 3 relacionados.",
-        max: "Máximo: 5 idiomas + 5 relacionados.",
+        quick: tr(lang, "Quick: 1 language, no related articles.", "Rápido: 1 idioma, sem relacionados."),
+        high: tr(lang, "Deep: 3 languages + 3 related.", "Profundo: 3 idiomas + 3 relacionados."),
+        max: tr(lang, "Max: 5 languages + 5 related.", "Máximo: 5 idiomas + 5 relacionados."),
       }[level],
     })
   }
@@ -535,19 +546,19 @@ export function ChatTab() {
     }
     const model = models.find((m) => m.id === modelId)
     toast({
-      title: "Modelo: " + (model?.name || modelId),
+      title: tr(lang, "Model: ", "Modelo: ") + (model?.name || modelId),
       description: model
-        ? `${model.hasNativeThinking ? "🧠 Tem thinking nativo. " : ""}Contexto: ${Math.round(model.contextLength / 1000)}K tokens.`
-        : "Modelo customizado.",
+        ? tr(lang, `${model.hasNativeThinking ? "🧠 Has native thinking. " : ""}Context: ${Math.round(model.contextLength / 1000)}K tokens.`, `${model.hasNativeThinking ? "🧠 Tem thinking nativo. " : ""}Contexto: ${Math.round(model.contextLength / 1000)}K tokens.`)
+        : tr(lang, "Custom model.", "Modelo customizado."),
     })
   }
 
-  const changeLanguage = (lang: string) => {
+  const changeLanguage = (replyLang: string) => {
     if (activeProjectId) {
-      updateSettings(activeProjectId, { language: lang })
+      updateSettings(activeProjectId, { language: replyLang })
     }
     const names: Record<string, string> = {
-      auto: "Auto (segue seu idioma)",
+      auto: tr(lang, "Auto (follows your language)", "Auto (segue seu idioma)"),
       en: "English",
       pt: "Português (BR)",
       es: "Español",
@@ -558,8 +569,8 @@ export function ChatTab() {
       zh: "中文",
     }
     toast({
-      title: "Idioma: " + names[lang],
-      description: lang === "auto" ? "O agente responde no idioma em que você escrever." : "O agente vai responder sempre nesse idioma.",
+      title: tr(lang, "Language: ", "Idioma: ") + names[replyLang],
+      description: replyLang === "auto" ? tr(lang, "The agent replies in whatever language you write in.", "O agente responde no idioma em que você escrever.") : tr(lang, "The agent will always reply in this language.", "O agente vai responder sempre nesse idioma."),
     })
   }
 
@@ -571,9 +582,9 @@ export function ChatTab() {
     toast({
       title: "Thinking: " + names[level],
       description: {
-        quick: "Sem raciocínio explícito. Respostas diretas.",
-        high: "Raciocínio nativo ou CoT sintético.",
-        max: "Raciocínio profundo + CoT injetado mesmo em modelos nativos.",
+        quick: tr(lang, "No explicit reasoning. Direct answers.", "Sem raciocínio explícito. Respostas diretas."),
+        high: tr(lang, "Native reasoning or synthetic CoT.", "Raciocínio nativo ou CoT sintético."),
+        max: tr(lang, "Deep reasoning + CoT injected even on native models.", "Raciocínio profundo + CoT injetado mesmo em modelos nativos."),
       }[level],
     })
   }
@@ -595,10 +606,9 @@ export function ChatTab() {
             <FolderOpen className="w-8 h-8 text-primary" />
           </div>
           <div>
-            <h3 className="text-xl font-bold">Nenhum projeto ativo</h3>
+            <h3 className="text-xl font-bold">{tr(lang, "No active project", "Nenhum projeto ativo")}</h3>
             <p className="text-muted-foreground text-sm mt-1">
-              Crie um projeto pra começar a conversar. Cada projeto é um workspace
-              independente com suas próprias mensagens e configurações.
+              {tr(lang, "Create a project to start chatting. Each project is an independent workspace with its own messages and settings.", "Crie um projeto pra começar a conversar. Cada projeto é um workspace independente com suas próprias mensagens e configurações.")}
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
@@ -607,14 +617,14 @@ export function ChatTab() {
               className="font-mono glow-primary"
             >
               <FolderOpen className="w-4 h-4 mr-1" />
-              Criar projeto
+              {tr(lang, "Create project", "Criar projeto")}
             </Button>
             <Button
               variant="outline"
               onClick={() => setActiveTab("projects")}
               className="font-mono"
             >
-              Ver projetos
+              {tr(lang, "View projects", "Ver projetos")}
             </Button>
           </div>
         </div>
@@ -631,17 +641,16 @@ export function ChatTab() {
               <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mx-auto glow-primary">
                 <Sparkles className="w-8 h-8 text-primary" />
               </div>
-              <h3 className="text-xl font-bold">Olá! Sou seu agente.</h3>
+              <h3 className="text-xl font-bold">{tr(lang, "Hi! I am your agent.", "Olá! Sou seu agente.")}</h3>
               <p className="text-muted-foreground max-w-md mx-auto">
-                Pode me fazer perguntas, pedir cálculos, buscar conhecimento, ou
-                apenas conversar.
+                {tr(lang, "Ask me questions, request calculations, search for knowledge, or just chat.", "Pode me fazer perguntas, pedir cálculos, buscar conhecimento, ou apenas conversar.")}
               </p>
             </div>
           )}
 
           {messages.length === 0 && (
             <div className="flex flex-wrap gap-2 justify-center pt-2 pb-4">
-              {SUGGESTIONS.map((s) => (
+              {(lang === "pt-BR" ? SUGGESTIONS_PT : SUGGESTIONS).map((s) => (
                 <button
                   key={s}
                   onClick={() => sendMessage(s)}
@@ -662,7 +671,7 @@ export function ChatTab() {
                 // previous (shortened) answer stopped.
                 const tail = m.content.slice(-300)
                 sendMessage(
-                  `Continue EXATAMENTE de onde a sua resposta anterior parou. Não repita nada do que já escreveu, não reexplique — apenas retome no caractere seguinte. O final da sua resposta anterior foi:\n\n"""${tail}"""`
+                  tr(lang, `Continue EXACTLY where your previous reply stopped. Do not repeat anything you already wrote, do not re-explain — just resume at the next character. The end of your previous reply was:\n\n"""${tail}"""`, `Continue EXATAMENTE de onde a sua resposta anterior parou. Não repita nada do que já escreveu, não reexplique — apenas retome no caractere seguinte. O final da sua resposta anterior foi:\n\n"""${tail}"""`)
                 )
               }}
               onEdit={(id, content) => {
@@ -708,7 +717,7 @@ export function ChatTab() {
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Pergunte qualquer coisa… (ou use /skill nome)"
+              placeholder={tr(lang, "Ask anything… (or use /skill name)", "Pergunte qualquer coisa… (ou use /skill nome)")}
               className="min-h-[44px] max-h-32 resize-none font-mono text-sm"
               rows={1}
               onKeyDown={(e) => {
@@ -818,7 +827,7 @@ export function ChatTab() {
                   size="sm"
                   onClick={() => setShowModelPicker(!showModelPicker)}
                   className="text-xs font-mono"
-                  title="Selecionar modelo"
+                  title={tr(lang, "Select model", "Selecionar modelo")}
                 >
                   <Cpu className="w-3 h-3 mr-1" />
                   <span className="max-w-[100px] truncate">{preferredModel.split("/").pop()}</span>
@@ -829,7 +838,7 @@ export function ChatTab() {
                       <div className="relative">
                         <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground" />
                         <Input
-                          placeholder="Buscar modelo..."
+                          placeholder={tr(lang, "Search model...", "Buscar modelo...")}
                           value={modelSearch}
                           onChange={(e) => setModelSearch(e.target.value)}
                           className="h-7 pl-7 text-xs font-mono"
@@ -840,7 +849,7 @@ export function ChatTab() {
                     <div className="max-h-64 overflow-y-auto">
                       {apiModels.length === 0 ? (
                         <div className="p-3 text-xs text-muted-foreground font-mono text-center">
-                          Configure sua chave OpenRouter em API Keys
+                          {tr(lang, "Set up your OpenRouter key in API Keys", "Configure sua chave OpenRouter em API Keys")}
                         </div>
                       ) : (
                         apiModels
@@ -884,7 +893,7 @@ export function ChatTab() {
                     </div>
                     {apiModels.length > 0 && (
                       <div className="p-2 border-t border-border/40 text-[10px] text-muted-foreground font-mono text-center">
-                        {apiModels.length} modelos disponíveis
+                        {apiModels.length} {tr(lang, "models available", "modelos disponíveis")}
                       </div>
                     )}
                   </div>
@@ -898,11 +907,11 @@ export function ChatTab() {
                 className="text-xs font-mono text-muted-foreground"
               >
                 <Trash2 className="w-3 h-3 mr-1" />
-                Limpar
+                {tr(lang, "Clear", "Limpar")}
               </Button>
             </div>
             <p className="text-muted-foreground font-mono hidden sm:block text-[10px] flex items-center gap-2">
-              <span>Enter envia · Shift+Enter quebra linha</span>
+              <span>{tr(lang, "Enter sends · Shift+Enter breaks line", "Enter envia · Shift+Enter quebra linha")}</span>
               {deadlineLeft !== null && (
                 <span
                   className={
@@ -912,7 +921,7 @@ export function ChatTab() {
                         ? "text-amber-400"
                         : "text-primary"
                   }
-                  title="Tempo restante do limite de 60s da demo (o agente se adapta a ele)"
+                  title={tr(lang, "Time left of the 60s demo limit (the agent adapts to it)", "Tempo restante do limite de 60s da demo (o agente se adapta a ele)")}
                 >
                   ⏱ {deadlineLeft}s
                 </span>
@@ -943,6 +952,7 @@ export function ChatTab() {
 }
 
 function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (id: string, content: string) => void; onResend?: (id: string) => void; onContinue?: () => void }) {
+  const lang = useLang()
   const [copied, setCopied] = useState(false)
   const [editing, setEditing] = useState(false)
   const [editContent, setEditContent] = useState(m.content)
@@ -953,16 +963,16 @@ function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (
   const wasShortened =
     m.role === "assistant" &&
     !m.streaming &&
-    (m.content.includes("Resposta encurtada") || m.content.includes("O tempo da demo (60s) acabou"))
+    (m.content.includes("Resposta encurtada") || m.content.includes("O tempo da demo (60s) acabou") || m.content.includes("shortened by the demo limit") || m.content.includes("demo time (60s) ran out"))
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(displayContent || m.content)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-      toast({ title: "Mensagem copiada" })
+      toast({ title: tr(lang, "Message copied", "Mensagem copiada") })
     } catch {
-      toast({ title: "Erro ao copiar", variant: "destructive" })
+      toast({ title: tr(lang, "Copy failed", "Erro ao copiar"), variant: "destructive" })
     }
   }
 
@@ -1025,10 +1035,10 @@ function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (
             <div className="flex gap-2">
               <Button size="sm" onClick={handleSaveEdit} className="font-mono text-xs">
                 <Check className="w-3 h-3 mr-1" />
-                Salvar e reenviar
+                {tr(lang, "Save and resend", "Salvar e reenviar")}
               </Button>
               <Button size="sm" variant="outline" onClick={() => setEditing(false)} className="font-mono text-xs">
-                Cancelar
+                {tr(lang, "Cancel", "Cancelar")}
               </Button>
             </div>
           </div>
@@ -1054,7 +1064,7 @@ function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
               <FileCode className="w-3 h-3" />
-              {artifacts.length === 1 ? "Arquivo gerado" : `${artifacts.length} arquivos gerados`}
+              {artifacts.length === 1 ? tr(lang, "Generated file", "Arquivo gerado") : tr(lang, `${artifacts.length} generated files`, `${artifacts.length} arquivos gerados`)}
             </div>
             {artifacts.map((art) => (
               <ArtifactCard
@@ -1084,22 +1094,22 @@ function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (
             variant="outline"
             className="h-7 px-2 text-xs font-mono text-primary"
             onClick={onContinue}
-            title="Continua a resposta em uma nova rodada com mais 60s"
+            title={tr(lang, "Continues the reply in a new round with 60 more seconds", "Continua a resposta em uma nova rodada com mais 60s")}
           >
             <Play className="w-3 h-3 mr-1" />
-            Continuar (nova rodada de 60s)
+            {tr(lang, "Continue (new 60s round)", "Continuar (nova rodada de 60s)")}
           </Button>
         )}
 
-        {/* "Pesquisando..." indicator */}
+        {/* "Searching..." indicator */}
         {m.role === "assistant" && m.streaming && !m.content && (
           <div className="bg-card border border-border/60 rounded-lg px-3 py-2 text-sm text-muted-foreground font-mono flex items-center gap-2">
             <Search className="w-3 h-3 animate-pulse" />
             {m.toolCalls && m.toolCalls.some((t) => t.status === "running")
-              ? "Executando ferramenta..."
+              ? tr(lang, "Running tool...", "Executando ferramenta...")
               : m.thinking
-              ? "Pensando..."
-              : "Processando..."}
+              ? tr(lang, "Thinking...", "Pensando...")
+              : tr(lang, "Processing...", "Processando...")}
           </div>
         )}
 
@@ -1131,7 +1141,7 @@ function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (
                   setEditContent(m.content)
                   setEditing(true)
                 }}
-                title="Editar mensagem"
+                title={tr(lang, "Edit message", "Editar mensagem")}
               >
                 <Pencil className="w-3 h-3" />
               </Button>
@@ -1144,14 +1154,14 @@ function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (
                 onClick={() => {
                   window.dispatchEvent(new CustomEvent("agentforge:open-project-preview"))
                 }}
-                title="Ver preview do projeto"
+                title={tr(lang, "View project preview", "Ver preview do projeto")}
               >
                 <Globe className="w-3 h-3" />
                 <span className="ml-1">Preview</span>
               </Button>
             )}
             <span className="text-[10px] text-muted-foreground font-mono ml-1">
-              {new Date(m.ts).toLocaleTimeString("pt-BR")}
+              {new Date(m.ts).toLocaleTimeString(lang === "pt-BR" ? "pt-BR" : "en-US")}
             </span>
           </div>
         )}
@@ -1159,7 +1169,7 @@ function MessageBubble({ m, onEdit, onResend, onContinue }: { m: Msg; onEdit?: (
         {/* Timestamp when no actions */}
         {(editing || m.streaming || !m.content) && (
           <p className="text-[10px] text-muted-foreground font-mono">
-            {new Date(m.ts).toLocaleTimeString("pt-BR")}
+            {new Date(m.ts).toLocaleTimeString(lang === "pt-BR" ? "pt-BR" : "en-US")}
           </p>
         )}
       </div>
@@ -1176,11 +1186,12 @@ function ThinkingBlock({
   source?: "native" | "synthetic" | "none"
   streaming?: boolean
 }) {
+  const lang = useLang()
   const [open, setOpen] = useState(true)
   const [userToggled, setUserToggled] = useState(false)
 
   // Auto-open while streaming, unless user manually closed
-  // (ajuste durante o render — padrão oficial, sem useEffect)
+  // (adjust during render — official pattern, no useEffect)
   if (streaming && !userToggled && !open) {
     setOpen(true)
   }
@@ -1199,7 +1210,7 @@ function ThinkingBlock({
         {open ? <ChevronDown className="w-3 h-3 text-primary" /> : <ChevronRight className="w-3 h-3 text-primary" />}
         <Brain className="w-3 h-3 text-primary" />
         <span className="text-primary font-semibold">
-          {streaming ? "Pensando..." : "Pensamento"}
+          {streaming ? tr(lang, "Thinking...", "Pensando...") : tr(lang, "Thinking", "Pensamento")}
         </span>
         <Badge
           variant="outline"
@@ -1207,7 +1218,7 @@ function ThinkingBlock({
             isNative ? "text-primary border-primary/30" : "text-amber-400 border-amber-500/30"
           }`}
         >
-          {isNative ? "NATIVO" : "SINTÉTICO"}
+          {isNative ? tr(lang, "NATIVE", "NATIVO") : tr(lang, "SYNTHETIC", "SINTÉTICO")}
         </Badge>
         <span className="text-muted-foreground ml-auto">
           {thinking.length} chars
@@ -1215,7 +1226,7 @@ function ThinkingBlock({
       </button>
       {open && (
         <pre className="px-3 pb-3 pt-1 text-xs font-mono whitespace-pre-wrap break-words text-muted-foreground border-t border-primary/20 max-h-60 overflow-y-auto">
-          {thinking || (streaming ? "Aguardando raciocínio do modelo..." : "")}
+          {thinking || (streaming ? tr(lang, "Waiting for the model reasoning...", "Aguardando raciocínio do modelo...") : "")}
           {streaming && <span className="inline-block w-2 h-3 bg-primary animate-pulse align-middle ml-1" />}
         </pre>
       )}
@@ -1224,6 +1235,7 @@ function ThinkingBlock({
 }
 
 function ToolCallBadge({ tc }: { tc: ToolCall }) {
+  const lang = useLang()
   const [open, setOpen] = useState(false)
   const isRunning = tc.status === "running"
   return (
@@ -1249,7 +1261,7 @@ function ToolCallBadge({ tc }: { tc: ToolCall }) {
         <span className="text-muted-foreground">
           ({Object.entries(tc.args)
             .map(([k, v]) => `${k}=${JSON.stringify(v)}`)
-            .join(", ") || "sem args"})
+            .join(", ") || tr(lang, "no args", "sem args")})
         </span>
         {!isRunning && (
           <Badge
@@ -1258,11 +1270,11 @@ function ToolCallBadge({ tc }: { tc: ToolCall }) {
               tc.ok ? "text-primary border-primary/30" : "text-destructive border-destructive/30"
             }`}
           >
-            {tc.ok ? "OK" : "ERRO"}
+            {tc.ok ? "OK" : tr(lang, "ERROR", "ERRO")}
           </Badge>
         )}
         {isRunning && (
-          <span className="text-primary text-[10px]">executando...</span>
+          <span className="text-primary text-[10px]">{tr(lang, "running...", "executando...")}</span>
         )}
       </button>
       {open && tc.result !== undefined && (

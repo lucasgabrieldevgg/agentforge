@@ -2,6 +2,8 @@
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
+import { useLangStore } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
 
 export type ProjectMessage = {
   id: string
@@ -90,7 +92,7 @@ export const useProjectStore = create<ProjectState>()(
         const now = Date.now()
         const project: Project = {
           id,
-          name: name || `Projeto ${get().projects.length + 1}`,
+          name: name || tr(useLangStore.getState().lang, `Project ${get().projects.length + 1}`, `Projeto ${get().projects.length + 1}`),
           messages: [],
           settings: {
             model: "openai/gpt-oss-20b:free",

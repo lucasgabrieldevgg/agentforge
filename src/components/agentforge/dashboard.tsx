@@ -28,19 +28,28 @@ import { KeysTab } from "@/components/agentforge/tabs/keys-tab"
 import { MemoryTab } from "@/components/agentforge/tabs/memory-tab"
 import { BenchmarkTab } from "@/components/agentforge/tabs/benchmark-tab"
 import { useToast } from "@/hooks/use-toast"
+import { LanguageButton } from "@/components/agentforge/language-picker"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
 
-const TABS: { id: DashboardTab; label: string; icon: typeof MessageSquare }[] = [
-  { id: "projects", label: "Projetos", icon: FolderOpen },
-  { id: "chat", label: "Agente", icon: MessageSquare },
-  { id: "workspace", label: "Workspace", icon: Code2 },
-  { id: "skills", label: "Skills", icon: Sparkles },
-  { id: "integrations", label: "Ferramentas", icon: Plug },
-  { id: "keys", label: "API Keys", icon: KeyRound },
-  { id: "benchmark", label: "Benchmark", icon: Gauge },
-  { id: "memory", label: "Memória", icon: Brain },
+const TABS: {
+  id: DashboardTab
+  label: string
+  label_pt: string
+  icon: typeof MessageSquare
+}[] = [
+  { id: "projects", label: "Projects", label_pt: "Projetos", icon: FolderOpen },
+  { id: "chat", label: "Agent", label_pt: "Agente", icon: MessageSquare },
+  { id: "workspace", label: "Workspace", label_pt: "Workspace", icon: Code2 },
+  { id: "skills", label: "Skills", label_pt: "Skills", icon: Sparkles },
+  { id: "integrations", label: "Tools", label_pt: "Ferramentas", icon: Plug },
+  { id: "keys", label: "API Keys", label_pt: "Chaves de API", icon: KeyRound },
+  { id: "benchmark", label: "Benchmark", label_pt: "Benchmark", icon: Gauge },
+  { id: "memory", label: "Memory", label_pt: "Memória", icon: Brain },
 ]
 
 export function Dashboard({ onExit }: { onExit: () => void }) {
+  const lang = useLang()
   const { activeTab, setActiveTab } = useAppStore()
   const { projects, activeProjectId, exportProject } = useProjectStore()
   const { toast } = useToast()
@@ -50,7 +59,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     const tick = () => {
       setNow(
-        new Intl.DateTimeFormat("pt-BR", {
+        new Intl.DateTimeFormat(lang === "pt-BR" ? "pt-BR" : "en-US", {
           timeZone: "America/Cuiaba",
           weekday: "short",
           day: "2-digit",
@@ -64,13 +73,13 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
     tick()
     const i = setInterval(tick, 1000)
     return () => clearInterval(i)
-  }, [])
+  }, [lang])
 
   const activeProject = projects.find((p) => p.id === activeProjectId)
 
   const handleDownloadAll = () => {
     if (projects.length === 0) {
-      toast({ title: "Nenhum projeto para baixar", variant: "destructive" })
+      toast({ title: tr(lang, "No projects to download", "Nenhum projeto para baixar"), variant: "destructive" })
       return
     }
     const json = JSON.stringify(
@@ -85,7 +94,10 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
     a.download = `agentforge-all-projects-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast({ title: "Projetos baixados", description: `${projects.length} projetos` })
+    toast({
+      title: tr(lang, "Projects downloaded", "Projetos baixados"),
+      description: tr(lang, `${projects.length} projects`, `${projects.length} projetos`),
+    })
   }
 
   return (
@@ -97,7 +109,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
             <button
               onClick={() => setMobileOpen((v) => !v)}
               className="lg:hidden p-2 -ml-2 rounded-md hover:bg-secondary shrink-0"
-              aria-label="Toggle menu"
+              aria-label={tr(lang, "Toggle menu", "Abrir/fechar menu")}
             >
               <Bot className="w-5 h-5" />
             </button>
@@ -106,7 +118,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
               <div className="hidden sm:block min-w-0">
                 <h1 className="font-mono font-bold text-sm leading-none">AgentForge</h1>
                 <p className="text-[10px] text-muted-foreground font-mono truncate">
-                  {TABS.find((t) => t.id === activeTab)?.label}
+                  {(() => { const t = TABS.find((x) => x.id === activeTab); return t ? tr(lang, t.label, t.label_pt) : "" })()}
                   {activeProject && activeTab === "chat" && ` · ${activeProject.name}`}
                 </p>
               </div>
@@ -118,16 +130,17 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
               <Clock className="w-3 h-3 text-primary" />
               {now}
             </div>
+            <LanguageButton />
             {/* Download button — always visible */}
             <Button
               variant="outline"
               size="sm"
               onClick={handleDownloadAll}
               className="font-mono text-xs shrink-0"
-              title="Baixar todos os projetos (JSON)"
+              title={tr(lang, "Download all projects (JSON)", "Baixar todos os projetos (JSON)")}
             >
               <Download className="w-3.5 h-3.5 mr-1" />
-              <span className="hidden sm:inline">Baixar</span>
+              <span className="hidden sm:inline">{tr(lang, "Download", "Baixar")}</span>
             </Button>
             <Button
               variant="ghost"
@@ -136,7 +149,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
               className="font-mono text-xs shrink-0"
             >
               <a
-                href="https://github.com/lucasgabrieldevgg/agentforge"
+                href="https://github.com/lucsdevgg/agentforge"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -151,7 +164,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
               className="font-mono text-xs shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-              <span className="hidden sm:inline">Sair</span>
+              <span className="hidden sm:inline">{tr(lang, "Exit", "Sair")}</span>
             </Button>
           </div>
         </div>
@@ -172,18 +185,18 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
-                {tab.label}
+                {tr(lang, tab.label, tab.label_pt)}
               </button>
             ))}
           </nav>
           <div className="p-3 border-t border-border/40 space-y-2">
             <div className="px-3 py-2 rounded-md bg-secondary/40 text-[10px] text-muted-foreground font-mono">
               <p className="font-semibold text-foreground mb-1">Demo Mode</p>
-              <p>Sem contas. Dados salvos no navegador. Baixe antes de limpar.</p>
+              <p>{tr(lang, "No accounts. Data is saved in your browser. Download before clearing.", "Sem contas. Dados salvos no navegador. Baixe antes de limpar.")}</p>
             </div>
             <div className="px-3 py-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-400/80 font-mono">
-              <p className="font-semibold mb-0.5">⚠️ Demo gratuita</p>
-              <p>60s por resposta (Vercel Hobby) — o agente se adapta ao tempo disponível. Clone o repo pra rodar sem limite.</p>
+              <p className="font-semibold mb-0.5">{tr(lang, "⚠️ Free demo", "⚠️ Demo gratuita")}</p>
+              <p>{tr(lang, "60s per reply (Vercel Hobby) — the agent adapts to the time it has. Clone the repo to run with no limit.", "60s por resposta (Vercel Hobby) — o agente se adapta ao tempo disponível. Clone o repo pra rodar sem limite.")}</p>
             </div>
           </div>
         </aside>
@@ -213,7 +226,7 @@ export function Dashboard({ onExit }: { onExit: () => void }) {
                     }`}
                   >
                     <tab.icon className="w-4 h-4" />
-                    {tab.label}
+                    {tr(lang, tab.label, tab.label_pt)}
                   </button>
                 ))}
               </nav>

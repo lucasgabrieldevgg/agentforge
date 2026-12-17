@@ -17,6 +17,9 @@ import {
 import type { Artifact, WorkspaceFile } from "@/stores/project-store"
 import { useToast } from "@/hooks/use-toast"
 import { PythonRunner } from "@/components/agentforge/python-runner"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 
 // Parse code blocks from markdown content
 // Handles BOTH complete (```...```) and incomplete (```... without closing) blocks
@@ -118,6 +121,7 @@ export function ArtifactCard({
   onAddToWorkspace?: (file: Omit<WorkspaceFile, "id" | "createdAt" | "updatedAt">) => void
   onPreview?: (artifact: Artifact) => void
 }) {
+  const lang = useLang()
   const [showCode, setShowCode] = useState(false)
   const [copied, setCopied] = useState(false)
   const [showRunner, setShowRunner] = useState(false)
@@ -132,7 +136,7 @@ export function ArtifactCard({
     a.download = artifact.filename
     a.click()
     URL.revokeObjectURL(url)
-    toast({ title: "Download iniciado", description: artifact.filename })
+    toast({ title: tr(lang, "Download started", "Download iniciado"), description: artifact.filename })
   }
 
   const handleCopy = async () => {
@@ -140,9 +144,9 @@ export function ArtifactCard({
       await navigator.clipboard.writeText(artifact.content)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-      toast({ title: "Copiado!" })
+      toast({ title: tr(lang, "Copied!", "Copiado!") })
     } catch {
-      toast({ title: "Erro ao copiar", variant: "destructive" })
+      toast({ title: tr(lang, "Copy failed", "Erro ao copiar"), variant: "destructive" })
     }
   }
 
@@ -154,7 +158,7 @@ export function ArtifactCard({
         language: artifact.language,
         content: artifact.content,
       })
-      toast({ title: "Adicionado ao workspace", description: artifact.filename })
+      toast({ title: tr(lang, "Added to workspace", "Adicionado ao workspace"), description: artifact.filename })
     }
   }
 
@@ -171,7 +175,7 @@ export function ArtifactCard({
             {label}
           </Badge>
           <span className="text-[10px] text-muted-foreground font-mono shrink-0">
-            {lineCount} linhas
+            {lineCount} {tr(lang, "lines", "linhas")}
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -181,10 +185,10 @@ export function ArtifactCard({
               variant="ghost"
               className="h-7 px-2 text-xs font-mono text-emerald-400"
               onClick={() => setShowRunner(true)}
-              title="Rodar no navegador (Pyodide)"
+              title={tr(lang, "Run in the browser (Pyodide)", "Rodar no navegador (Pyodide)")}
             >
               <Play className="w-3 h-3 mr-1" />
-              Rodar
+              {tr(lang, "Run", "Rodar")}
             </Button>
           )}
           <Button
@@ -209,7 +213,7 @@ export function ArtifactCard({
             onClick={() => setShowCode(!showCode)}
           >
             <Code2 className="w-3 h-3 mr-1" />
-            {showCode ? "Ocultar" : "Código"}
+            {showCode ? tr(lang, "Hide", "Ocultar") : tr(lang, "Code", "Código")}
           </Button>
           <Button
             size="sm"
@@ -218,7 +222,7 @@ export function ArtifactCard({
             onClick={handleCopy}
           >
             {copied ? <Check className="w-3 h-3 mr-1 text-primary" /> : <Copy className="w-3 h-3 mr-1" />}
-            {copied ? "Copiado" : "Copiar"}
+            {copied ? tr(lang, "Copied", "Copiado") : tr(lang, "Copy", "Copiar")}
           </Button>
           {onAddToWorkspace && (
             <Button
@@ -226,7 +230,7 @@ export function ArtifactCard({
               variant="ghost"
               className="h-7 px-2 text-xs font-mono"
               onClick={handleAddToWorkspace}
-              title="Adicionar ao workspace (atualiza se já existe)"
+              title={tr(lang, "Add to workspace (updates if it already exists)", "Adicionar ao workspace (atualiza se já existe)")}
             >
               <FolderPlus className="w-3 h-3 mr-1" />
               <span className="hidden sm:inline">Workspace</span>
@@ -239,7 +243,7 @@ export function ArtifactCard({
             onClick={handleDownload}
           >
             <Download className="w-3 h-3 mr-1" />
-            <span className="hidden sm:inline">Baixar</span>
+            <span className="hidden sm:inline">{tr(lang, "Download", "Baixar")}</span>
           </Button>
         </div>
       </div>

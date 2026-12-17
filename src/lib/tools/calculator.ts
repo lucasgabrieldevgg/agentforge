@@ -8,6 +8,12 @@
 // Anything else is rejected — identifiers are never resolved
 // against any scope, so there is nothing to escape to.
 
+// Kept import-free so the isolated node test can load this file directly.
+export type Lang = "en" | "pt-BR"
+function tr(lang: Lang, en: string, pt: string): string {
+  return lang === "pt-BR" ? pt : en
+}
+
 const FUNCTIONS: Record<string, (...args: number[]) => number> = {
   sqrt: Math.sqrt,
   cbrt: Math.cbrt,
@@ -50,7 +56,7 @@ type Token =
   | { type: "ident"; value: string }
   | { type: "op"; value: string }
 
-function tokenize(input: string): Token[] {
+function tokenize(input: string, lang: Lang): Token[] {
   const tokens: Token[] = []
   let i = 0
   while (i < input.length) {
@@ -84,7 +90,7 @@ function tokenize(input: string): Token[] {
       }
       const raw = input.slice(i, j).replace(",", ".")
       const value = Number(raw)
-      if (!Number.isFinite(value)) throw new Error(`Número inválido: ${raw}`)
+      if (!Number.isFinite(value)) throw new Error(tr(lang, `Invalid number: ${raw}`, `Número inválido: ${raw}`))
       tokens.push({ type: "number", value })
       i = j
       continue
@@ -101,7 +107,7 @@ function tokenize(input: string): Token[] {
       i++
       continue
     }
-    throw new Error(`Caractere inválido: ${ch}`)
+    throw new Error(tr(lang, `Invalid character: ${ch}`, `Caractere inválido: ${ch}`))
   }
   return tokens
 }
@@ -109,8 +115,10 @@ function tokenize(input: string): Token[] {
 class Parser {
   private pos = 0
   private tokens: Token[]
-  constructor(tokens: Token[]) {
+  private lang: Lang
+  constructor(tokens: Token[], lang: Lang = "en") {
     this.tokens = tokens
+    this.lang = lang
   }
 
   private peek(): Token | undefined {
@@ -124,14 +132,14 @@ class Parser {
   private expectOp(op: string) {
     const t = this.next()
     if (!t || t.type !== "op" || t.value !== op) {
-      throw new Error(`Esperado "${op}"`)
+      throw new Error(tr(this.lang, `Expected "${op}"`, `Esperado "${op}"`))
     }
   }
 
   parse(): number {
     const value = this.parseAddSub(0)
     if (this.pos < this.tokens.length) {
-      throw new Error("Expressão malformada")
+      throw new Error(tr(this.lang, "Malformed expression", "Expressão malformada"))
     }
     return value
   }
@@ -182,7 +190,7 @@ class Parser {
   }
 
   private parseUnary(depth: number): number {
-    if (depth > MAX_DEPTH) throw new Error("Expressão muito aninhada")
+    if (depth > MAX_DEPTH) throw new Error(tr(this.lang, "Expression nested too deeply", "Expressão muito aninhada"))
     const t = this.peek()
     if (t?.type === "op" && (t.value === "-" || t.value === "+")) {
       this.next()
@@ -193,9 +201,9 @@ class Parser {
   }
 
   private parsePrimary(depth: number): number {
-    if (depth > MAX_DEPTH) throw new Error("Expressão muito aninhada")
+    if (depth > MAX_DEPTH) throw new Error(tr(this.lang, "Expression nested too deeply", "Expressão muito aninhada"))
     const t = this.next()
-    if (!t) throw new Error("Expressão incompleta")
+    if (!t) throw new Error(tr(this.lang, "Incomplete expression", "Expressão incompleta"))
     if (t.type === "number") return t.value
     if (t.type === "op" && t.value === "(") {
       const value = this.parseAddSub(depth + 1)
@@ -208,18 +216,18 @@ class Parser {
       if (name === "math") {
         this.expectOp(".")
         const member = this.next()
-        if (!member || member.type !== "ident") throw new Error("Expressão malformada")
+        if (!member || member.type !== "ident") throw new Error(tr(this.lang, "Malformed expression", "Expressão malformada"))
         return this.parseIdent(member.value.toLowerCase(), depth)
       }
       return this.parseIdent(name, depth)
     }
-    throw new Error("Expressão malformada")
+    throw new Error(tr(this.lang, "Malformed expression", "Expressão malformada"))
   }
 
   private parseIdent(name: string, depth: number): number {
     if (name in CONSTANTS) return CONSTANTS[name]
     const fn = FUNCTIONS[name]
-    if (!fn) throw new Error(`Função ou constante não permitida: ${name}`)
+    if (!fn) throw new Error(tr(this.lang, `Function or constant not allowed: ${name}`, `Função ou constante não permitida: ${name}`))
     this.expectOp("(")
     const args: number[] = []
     const first = this.peek()
@@ -235,8 +243,8 @@ class Parser {
       }
     }
     this.expectOp(")")
-    if (args.length === 0) throw new Error(`Função ${name} precisa de argumento`)
-    if (args.length > 8) throw new Error("Argumentos demais")
+    if (args.length === 0) throw new Error(tr(this.lang, `Function ${name} needs an argument`, `Função ${name} precisa de argumento`))
+    if (args.length > 8) throw new Error(tr(this.lang, "Too many arguments", "Argumentos demais"))
     return fn(...args)
   }
 }
@@ -246,13 +254,14 @@ class Parser {
  * Throws on anything outside the allowlist (identifiers other than
  * the math functions/constants above, property access, strings…).
  */
-export function evaluateExpression(expression: string): number {
+export function evaluateExpression(expression: string, lang: Lang = "en"): number {
   const input = String(expression || "").trim()
-  if (!input) throw new Error("expression vazio")
-  if (input.length > MAX_LENGTH) throw new Error("Expressão muito longa")
-  const result = new Parser(tokenize(input)).parse()
+  if (!input) throw new Error(tr(lang, "empty expression", "expression vazio"))
+  if (input.length > MAX_LENGTH)
+    throw new Error(tr(lang, "Expression too long", "Expressão muito longa"))
+  const result = new Parser(tokenize(input, lang), lang).parse()
   if (typeof result !== "number" || Number.isNaN(result)) {
-    throw new Error("Resultado inválido")
+    throw new Error(tr(lang, "Invalid result", "Resultado inválido"))
   }
   return result
 }

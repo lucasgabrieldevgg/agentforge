@@ -8,11 +8,11 @@
 
 [![CI](https://github.com/lucsdevgg/agentforge/actions/workflows/ci.yml/badge.svg)](https://github.com/lucsdevgg/agentforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.22.1-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-0.23.0-blue.svg)](package.json)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-indigo.svg)](https://www.prisma.io/)
-[![Live demo](https://img.shields.io/badge/demo-online-10b981.svg)](https://agentforge-blue-zeta.vercel.app)
+[![Live demo](https://img.shields.io/badge/demo-online-10b981.svg)](https://agentforge-lucsdevgg.vercel.app)
 
 [Read in Portuguese](README.pt-BR.md)
 
@@ -24,9 +24,9 @@ AgentForge turns free APIs into tools and skills for a smart agent. You paste yo
 
 The interface follows an engineering-first identity: IBM Plex Sans + IBM Plex Mono typography, a Jarvis-green palette and a blueprint grid texture — no template defaults.
 
-**Live demo:** <https://agentforge-blue-zeta.vercel.app>
+**Live demo:** <https://agentforge-lucsdevgg.vercel.app>
 
-<img src="provas/af-depois.png" alt="AgentForge dashboard" width="720" />
+<img src="provas/agentforge-landing-en.png" alt="AgentForge landing page in English" width="720" />
 
 ## Features
 
@@ -36,7 +36,8 @@ The interface follows an engineering-first identity: IBM Plex Sans + IBM Plex Mo
 - **In-browser Python execution** — Python artifacts run client-side via Pyodide/WASM; send the output back to the agent to close the generate → run → fix loop
 - **Deep Research** — in-depth multilingual Wikipedia research (3 levels: Quick / High / Max)
 - **Thinking mode** — models with native reasoning (GPT-OSS, Nemotron Reasoning) are used directly; a synthetic chain-of-thought is injected for the rest
-- **Multilingual** — replies in the user's language (Auto) or forces one of 8 languages, saved per project
+- **Bilingual UI (EN/pt-BR)** — English is the original/default interface; a first-open picker offers English / Português (BR), the choice persists (`agentforge-lang`) and a header button switches anytime
+- **Multilingual agent** — replies in the user's language (Auto) or forces one of 8 languages, saved per project
 - **Benchmark harness** — run a fixed battery of tasks through the real agent engine and score models on tool choice, answer correctness and latency
 - **Auto-save to workspace** — generated code is saved to the project workspace automatically (upsert by filename), with HTML preview and download
 - **Jarvis-style dark theme** — emerald green with glow and grid effects
@@ -152,7 +153,9 @@ Enable tools in the **Tools** tab. The agent uses them automatically when needed
 
 ### Language
 
-A language selector sits next to the Think and Deep Research selectors in the chat toolbar. Pick **Auto** (default) and the agent replies in whatever language you write in, or force one of 8 languages (EN, PT-BR, ES, FR, DE, IT, JA, ZH). The choice is saved per project.
+The interface is English by default, with full pt-BR available: pick on first open, or switch anytime with the globe button in the header (landing and dashboard). The choice persists in `localStorage` (`agentforge-lang`) and never touches saved projects or keys.
+
+Separately, an agent reply-language selector sits next to the Think and Deep Research selectors in the chat toolbar. Pick **Auto** and the agent replies in whatever language you write in, or force one of 8 languages (EN, PT-BR, ES, FR, DE, IT, JA, ZH). The choice is saved per project; new projects default to the interface language.
 
 ### Thinking mode
 

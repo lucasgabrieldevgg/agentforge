@@ -11,6 +11,7 @@ import {
   type SkillSchema,
 } from "@/lib/skills/registry"
 import { executeSkill, type SkillContext } from "@/lib/skills/executor"
+import { tr, type Lang } from "@/lib/i18n"
 
 type StreamCallback = (event: string, data: unknown) => void
 
@@ -39,13 +40,13 @@ function modelHasNativeThinking(model: string): boolean {
   return NATIVE_THINKING_PATTERNS.some((p) => p.test(model))
 }
 
-const COT_PROMPT_HIGH = `
+const COT_PROMPT_HIGH_PT = `
 Antes de responder, você DEVE raciocinar passo a passo dentro de uma tag <thinking>...</thinking>.
 Dentro da tag, explore o problema, considere alternativas, decida que ferramentas usar.
 Depois de fechar a tag </thinking>, forneça a resposta final ao usuário de forma clara e concisa.
 `.trim()
 
-const COT_PROMPT_MAX = `
+const COT_PROMPT_MAX_PT = `
 Antes de responder, você DEVE raciocinar profundamente dentro de uma tag <thinking>...</thinking>.
 Dentro da tag:
 1. Analise o problema de múltiplas perspectivas
@@ -55,6 +56,24 @@ Dentro da tag:
 5. Só depois forneça a resposta final após </thinking>
 
 Seja rigoroso e completo no raciocínio. Pense como um especialista.
+`.trim()
+
+const COT_PROMPT_HIGH = `
+Before answering, you MUST reason step by step inside a <thinking>...</thinking> tag.
+Inside the tag, explore the problem, consider alternatives, decide which tools to use.
+After closing the </thinking> tag, give the final answer to the user clearly and concisely.
+`.trim()
+
+const COT_PROMPT_MAX = `
+Before answering, you MUST reason deeply inside a <thinking>...</thinking> tag.
+Inside the tag:
+1. Analyze the problem from multiple perspectives
+2. List possible approaches and choose the best one with justification
+3. Consider edge cases and possible errors
+4. Decide which tools to use and why
+5. Only then give the final answer after </thinking>
+
+Be rigorous and thorough in your reasoning. Think like a specialist.
 `.trim()
 
 function extractThinking(content: string): { thinking: string; reply: string } {
@@ -83,15 +102,23 @@ const LANGUAGE_NAMES: Record<string, string> = {
   zh: "Chinese (Simplified)",
 }
 
-function languageDirective(language: string): string {
+function languageDirective(language: string, lang: Lang): string {
   if (language === "auto") {
-    return "- 🌍 Idioma: responda SEMPRE no mesmo idioma em que o usuário escreveu."
+    return tr(
+      lang,
+      "- 🌍 Language: ALWAYS reply in the same language the user wrote in.",
+      "- 🌍 Idioma: responda SEMPRE no mesmo idioma em que o usuário escreveu."
+    )
   }
   const name = LANGUAGE_NAMES[language] || language
-  return `- 🌍 Idioma: responda SEMPRE em ${name}.`
+  return tr(
+    lang,
+    `- 🌍 Language: ALWAYS reply in ${name}.`,
+    `- 🌍 Idioma: responda SEMPRE em ${name}.`
+  )
 }
 
-const SYSTEM_PROMPT_BASE = `Você é o AgentForge — um assistente pessoal inteligente e autônomo. 🤖
+const SYSTEM_PROMPT_BASE_PT = `Você é o AgentForge — um assistente pessoal inteligente e autônomo. 🤖
 
 Você é autônomo: decide sozinho quando usar ferramentas, skills e pesquisas.
 
@@ -160,7 +187,7 @@ O código será extraído como arquivo anexo automaticamente. O usuário vê a n
 
 // Demo-only constraints: the hosted demo runs on Vercel Hobby's 60s function
 // limit, so long code gets cut mid-stream. Kept out of self-hosted instances.
-const DEMO_CODE_LIMITS = `### ⚠️ REGRAS OBRIGATÓRIAS — TEMPO LIMITADO! (modo demo)
+const DEMO_CODE_LIMITS_PT = `### ⚠️ REGRAS OBRIGATÓRIAS — TEMPO LIMITADO! (modo demo)
 
 Você tem aproximadamente 60 SEGUNDOS no total — incluindo thinking e Deep Research. Se os modos Thinking/Deep Research Max estiverem ativos, reduza a profundidade sozinho pra caber no tempo. Se o código for muito longo, será CORTADO. Por isso:
 
@@ -175,7 +202,7 @@ Você tem aproximadamente 60 SEGUNDOS no total — incluindo thinking e Deep Res
 
 // Self-hosted instances have no time limit: the agent works transparently,
 // narrating each step while it works (tools, research, code structure).
-const SELF_HOSTED_NARRATION = `## 🎬 Transparência enquanto trabalha
+const SELF_HOSTED_NARRATION_PT = `## 🎬 Transparência enquanto trabalha
 
 Você não tem limite de tempo. Enquanto trabalha, NARRE brevemente o que está fazendo:
 - Antes de usar uma ferramenta, diga em 1 linha o que vai buscar ("Vou pesquisar X na Wikipedia...")
@@ -185,10 +212,103 @@ Você não tem limite de tempo. Enquanto trabalha, NARRE brevemente o que está 
 
 O usuário acompanha seu trabalho em tempo real — como ver um agente pensando em voz alta.`
 
-function buildSystemPrompt(language: string, budgetLine = ""): string {
-  const parts = [SYSTEM_PROMPT_BASE, languageDirective(language)]
-  if (isDemoMode()) parts.push(DEMO_CODE_LIMITS)
-  else parts.push(SELF_HOSTED_NARRATION)
+const SYSTEM_PROMPT_BASE = `You are AgentForge — a smart, autonomous personal assistant. 🤖
+
+You are autonomous: you decide on your own when to use tools, skills and research.
+
+## 🛠️ Tools
+- 🕐 get_current_datetime — date and time
+- 🧮 calculate — math
+- 📚 search_wikipedia — quick search
+- 🔬 deep_research — in-depth research (research ANYTHING)
+- 🌤️ get_weather — weather
+- 💱 get_exchange_rate — currencies
+- 🌍 get_country_info — countries
+- 📏 convert_units — units
+- 🔑 generate_password — passwords
+
+## ⚡ Skills (/command)
+/translate /summarize /rewrite /code /explain /define /todo /joke /uuid /hash /color /regex /time /ascii
+
+**⚠️ Do NOT use skill_code to generate websites or large code!**
+- skill_code is only for short, specific snippets
+- For complete websites, scripts, etc: generate the code DIRECTLY in your reply
+- Do NOT call skill_code multiple times — if you need code, write it yourself
+
+## 📝 HOW TO REPLY — CRITICAL RULES
+
+### RULE #1: NEVER include reasoning in the reply
+Your internal reasoning is captured automatically by the system. Do NOT write phrases like:
+- "According to the rules..." or "I should think about..."
+- "Let me think first..." or planning lists
+- <thinking> tags or any visible metacognition
+
+Simply REPLY directly. The user does not want to see your thought process.
+
+### For normal questions:
+Reply directly, with emojis and visual formatting.
+
+### For CODE requests (website, script, function):
+
+1. **VERY short narration** (1-2 lines MAX):
+   \
+   🍕 Pizza website: header, menu, about, contact. Responsive HTML + CSS.
+   \
+
+2. **Code at the END, in a SINGLE block:**
+   - Use \`\`\`html for HTML (embedded CSS)
+   - NEVER generate more than one block
+
+3. **🚫 Do NOT put code in the text** — only in the final block.
+
+4. **QUALITY:**
+   - Modern CSS: use CSS variables, flexbox
+   - Harmonious colors (do not use pure #FF0000)
+   - 1 Unsplash image at most (hero background)
+   - Responsive with 1 simple media query
+
+The code will be extracted as an attached file automatically. The user sees the narration in chat and the code as a file.
+
+## 🎨 Style
+- Emojis in moderation 🎯
+- **Bold** to highlight
+- Lists to organize
+
+## 🌍 Guidelines
+- USE tools proactively
+- If a tool fails, explain
+- Be concise`
+
+const DEMO_CODE_LIMITS = `### ⚠️ MANDATORY RULES — LIMITED TIME! (demo mode)
+
+You have approximately 60 SECONDS in total — including thinking and Deep Research. If Thinking/Deep Research Max modes are active, reduce depth on your own to fit the time. If the code is too long, it will be CUT. Therefore:
+
+- **1-line narration.**
+- **Code MAXIMUM 80 LINES** — this is CRITICAL:
+  - Use INLINE CSS (style inside the head, no comments)
+  - 3-4 sections only (header, 1 content section, footer)
+  - NO unnecessary JavaScript (only if essential)
+  - NO comments in the code
+  - Lean CSS: 1 line per rule when possible
+  - NEVER cut in the middle — if it does not fit in 80 lines, simplify the design`
+
+const SELF_HOSTED_NARRATION = `## 🎬 Transparency while you work
+
+You have no time limit. While you work, briefly NARRATE what you are doing:
+- Before using a tool, say in 1 line what you will look up ("I will research X on Wikipedia...")
+- Before generating code, list in 1-2 lines the structure you plan to create
+- After each relevant step, comment on the result in 1 line
+- Be concise: short narration, complete work. No long paragraphs.
+
+The user follows your work in real time — like watching an agent think out loud.`
+
+function buildSystemPrompt(language: string, lang: Lang, budgetLine = ""): string {
+  const parts = [
+    lang === "pt-BR" ? SYSTEM_PROMPT_BASE_PT : SYSTEM_PROMPT_BASE,
+    languageDirective(language, lang),
+  ]
+  if (isDemoMode()) parts.push(lang === "pt-BR" ? DEMO_CODE_LIMITS_PT : DEMO_CODE_LIMITS)
+  else parts.push(lang === "pt-BR" ? SELF_HOSTED_NARRATION_PT : SELF_HOSTED_NARRATION)
   if (budgetLine) parts.push(budgetLine)
   return parts.join("\n\n")
 }
@@ -220,6 +340,8 @@ export async function runAgentStream(opts: {
   thinkingLevel?: "quick" | "high" | "max"
   deepResearchLevel?: "quick" | "high" | "max"
   language?: string
+  /** UI language (en default / pt-BR): prompts and system replies follow it. */
+  lang?: Lang
   onEvent: StreamCallback
 }): Promise<{
   reply: string
@@ -234,6 +356,7 @@ export async function runAgentStream(opts: {
   }>
 }> {
   const { userId, userMessage, history, model, onEvent } = opts
+  const lang: Lang = opts.lang === "pt-BR" ? "pt-BR" : "en"
   // In the hosted demo (60s function limit), Max levels risk running out of
   // time mid-generation — clamp them to High. Self-hosted keeps full Max.
   const thinkingLevel: "quick" | "high" | "max" =
@@ -258,8 +381,11 @@ export async function runAgentStream(opts: {
     // guarantees room for actual content even after reasoning tokens.
     return Math.max(1200, Math.min(4000, sec * 40))
   }
-  const TIME_OUT_NOTE =
+  const TIME_OUT_NOTE = tr(
+    lang,
+    "\n\n⏱️ **Reply shortened by the demo limit** (60s). Download/run the project locally for unlimited replies.",
     "\n\n⏱️ **Resposta encurtada** pra caber no limite de 60s da demo. Baixe/rode o projeto localmente pra respostas sem limite."
+  )
 
   // ── Phase budget plan: how the remaining time is split per level ────────
   // Deterministic and told to the model, so it can calibrate how much it
@@ -270,27 +396,24 @@ export async function runAgentStream(opts: {
     const think = thinkingLevel === "quick" ? 4 : thinkingLevel === "high" ? 8 : 12
     const research = (deepResearchLevel ?? "high") === "quick" ? 4 : (deepResearchLevel ?? "high") === "high" ? 8 : 12
     const gen = Math.max(20, totalS - think - research)
-    return `### ⏱️ Seu orçamento de tempo (demo)
-
-Você tem ~${totalS}s no TOTAL, dividido assim:
-- 🧠 Pensar: no máximo ~${think}s (seja direto no raciocínio)
-- 🔍 Pesquisar: no máximo ~${research}s (1-2 ferramentas, sem aprofundar)
-- ✍️ Escrever a resposta/código: reserve pelo menos ~${gen}s
-
-Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o design e entregue completo — NUNCA pare no meio de uma tag ou função.`
+    return tr(
+      lang,
+      `### ⏱️ Your time budget (demo)\n\nYou have ~${totalS}s in TOTAL, split like this:\n- 🧠 Think: at most ~${think}s (be direct in your reasoning)\n- 🔍 Research: at most ~${research}s (1-2 tools, no deep dives)\n- ✍️ Write the reply/code: reserve at least ~${gen}s\n\nGolden rule: if the code does not fit in the remaining time, SIMPLIFY the design and deliver it complete — NEVER stop in the middle of a tag or function.`,
+      `### ⏱️ Seu orçamento de tempo (demo)\n\nVocê tem ~${totalS}s no TOTAL, dividido assim:\n- 🧠 Pensar: no máximo ~${think}s (seja direto no raciocínio)\n- 🔍 Pesquisar: no máximo ~${research}s (1-2 ferramentas, sem aprofundar)\n- ✍️ Escrever a resposta/código: reserve pelo menos ~${gen}s\n\nRegra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o design e entregue completo — NUNCA pare no meio de uma tag ou função.`
+    )
   })()
   const thinkingEnabled = thinkingLevel !== "quick"
   const isMaxThinking = thinkingLevel === "max"
 
   const integrations = await db.integration.findMany({ where: { userId } })
-  const enabledSchemas = getEnabledTools(integrations)
+  const enabledSchemas = getEnabledTools(integrations, lang)
   const openRouterTools = enabledSchemas.map(schemaToOpenRouter)
 
   const enabledSkillNames = integrations
     .filter((i) => i.service.startsWith("skill:") && i.enabled)
     .map((i) => i.service.replace("skill:", ""))
   const autoTriggerSkills = getAutoTriggerSkills(enabledSkillNames)
-  const skillTools = autoTriggerSkills.map(skillToToolSchema)
+  const skillTools = autoTriggerSkills.map((s) => skillToToolSchema(s, lang))
   const allTools = [...openRouterTools, ...skillTools]
 
   // Demo mode: never read stored keys. The demo user is shared by
@@ -305,8 +428,8 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
   if (!openRouterKey) {
     return {
       reply: isDemoMode()
-        ? "Esta é a demo pública do AgentForge e ela não armazena chaves de API (sem login, qualquer visitante poderia usar a chave de outra pessoa). Para conversar com o agente usando sua chave, rode sua própria instância com DEMO_MODE=false e configure a chave da OpenRouter nela."
-        : "Você ainda não configurou sua chave da OpenRouter. Vá em 'API Keys' no menu lateral e adicione sua chave gratuita (pegue em https://openrouter.ai/keys).",
+        ? tr(lang, "This is the public AgentForge demo and it does not store API keys (with no login, any visitor could use someone else's key). To chat with the agent using your key, run your own instance with DEMO_MODE=false and configure the OpenRouter key in it.", "Esta é a demo pública do AgentForge e ela não armazena chaves de API (sem login, qualquer visitante poderia usar a chave de outra pessoa). Para conversar com o agente usando sua chave, rode sua própria instância com DEMO_MODE=false e configure a chave da OpenRouter nela.")
+        : tr(lang, "You have not configured your OpenRouter key yet. Go to 'API Keys' in the sidebar and add your free key (get one at https://openrouter.ai/keys).", "Você ainda não configurou sua chave da OpenRouter. Vá em 'API Keys' no menu lateral e adicione sua chave gratuita (pegue em https://openrouter.ai/keys)."),
       thinking: "",
       thinkingSource: "none",
       modelUsed: model || "openai/gpt-oss-20b:free",
@@ -321,6 +444,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
 
   const ctx: ToolContext = {
     userId,
+    lang,
     userTimezone: "America/Cuiaba",
     deepResearchLevel: (deepResearchLevel || userRow?.deepResearchLevel || "high") as "quick" | "high" | "max",
     getApiKey: async (service) => {
@@ -339,9 +463,9 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
   // - high: inject CoT for non-native models; native models use their own reasoning
   // - max: inject deep CoT for ALL models (even native ones get extra reasoning prompt)
   const useSyntheticCoT = thinkingEnabled && (!nativeThinking || isMaxThinking)
-  const cotPrompt = isMaxThinking ? COT_PROMPT_MAX : COT_PROMPT_HIGH
-  const languageValue = opts.language || "auto"
-  const basePrompt = buildSystemPrompt(languageValue, budgetLine)
+  const cotPrompt = lang === "pt-BR" ? (isMaxThinking ? COT_PROMPT_MAX_PT : COT_PROMPT_HIGH_PT) : isMaxThinking ? COT_PROMPT_MAX : COT_PROMPT_HIGH
+  const languageValue = opts.language || (lang === "pt-BR" ? "pt" : "en")
+  const basePrompt = buildSystemPrompt(languageValue, lang, budgetLine)
   const systemPrompt = useSyntheticCoT ? `${basePrompt}\n\n${cotPrompt}` : basePrompt
 
   // For models that support reasoning effort parameter (OpenRouter extension)
@@ -370,7 +494,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
     if (skill) {
       if (!enabledSkillNames.includes(skill.name)) {
         return {
-          reply: `A skill "/${cmd}" existe mas não está ativada. Vá em Skills no menu lateral para ativá-la.`,
+          reply: tr(lang, `The skill "/${cmd}" exists but is not enabled. Go to Skills in the sidebar to enable it.`, `A skill "/${cmd}" existe mas não está ativada. Vá em Skills no menu lateral para ativá-la.`),
           thinking: "",
           thinkingSource: "none",
           modelUsed: selectedModel,
@@ -379,7 +503,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
       }
       onEvent("skill_invoke", { name: skill.name, args: { rest } })
       const args = parseSkillArgs(rest, skill)
-      const skillCtx: SkillContext = { userId, userTimezone: "America/Cuiaba" }
+      const skillCtx: SkillContext = { userId, userTimezone: "America/Cuiaba", lang }
       const result = await executeSkill(skill.builtin, args, skillCtx)
       allToolCalls.push({
         name: `skill_${skill.name}`,
@@ -390,7 +514,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
 
       if (!result.ok) {
         return {
-          reply: `Erro ao executar skill ${skill.display_name}: ${result.error}`,
+          reply: tr(lang, `Error running skill ${lang === "pt-BR" ? skill.display_name_pt ?? skill.display_name : skill.display_name}: ${result.error}`, `Erro ao executar skill ${skill.display_name_pt ?? skill.display_name}: ${result.error}`),
           thinking: "",
           thinkingSource: "none",
           modelUsed: selectedModel,
@@ -442,7 +566,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
       // instead of dying to the platform's hard 60s cutoff.
       if (!finalReply) {
         finalReply =
-          "⏱️ O tempo da demo (60s) acabou antes de eu conseguir responder completely. Tente um pedido mais simples, ou baixe o projeto pra rodar sem limite." +
+          tr(lang, "⏱️ The demo time (60s) ran out before I could reply completely. Try a simpler request, or download the project to run with no limit.", "⏱️ O tempo da demo (60s) acabou antes de eu conseguir responder completamente. Tente um pedido mais simples, ou baixe o projeto pra rodar sem limite.") +
           TIME_OUT_NOTE
         onEvent("content", { chunk: finalReply })
       }
@@ -478,7 +602,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
 
     if (streamResult.error) {
       return {
-        reply: `Erro ao chamar OpenRouter: ${streamResult.error}`,
+        reply: tr(lang, `Error calling OpenRouter: ${streamResult.error}`, `Erro ao chamar OpenRouter: ${streamResult.error}`),
         thinking: "",
         thinkingSource: "none",
         modelUsed: selectedModel,
@@ -518,10 +642,10 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
           const skillName = tc.name.replace("skill_", "")
           const skill = autoTriggerSkills.find((s) => s.name === skillName)
           if (skill) {
-            const skillCtx: SkillContext = { userId, userTimezone: "America/Cuiaba" }
+            const skillCtx: SkillContext = { userId, userTimezone: "America/Cuiaba", lang }
             const skillResult = await executeSkill(skill.builtin, args, skillCtx)
             const resultContent = skillResult.ok
-              ? (skillResult.result || skillResult.prompt || "Skill executada.")
+              ? (skillResult.result || skillResult.prompt || tr(lang, "Skill executed.", "Skill executada."))
               : { error: skillResult.error }
             allToolCalls.push({
               name: tc.name,
@@ -587,8 +711,11 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
       messages.push({ role: "assistant", content: finalReply })
       messages.push({
         role: "user",
-        content:
-          "Continue EXATAMENTE de onde você parou. Não repita nada do que já escreveu, não reexplique, não peça desculpas — apenas retome o texto/código no caractere seguinte ao último que você escreveu.",
+        content: tr(
+          lang,
+          "Continue EXACTLY where you stopped. Do not repeat anything you already wrote, do not re-explain, do not apologize — just resume the text/code at the character after the last one you wrote.",
+          "Continue EXATAMENTE de onde você parou. Não repita nada do que já escreveu, não reexplique, não peça desculpas — apenas retome o texto/código no caractere seguinte ao último que você escreveu."
+        ),
       })
       onEvent("content", { chunk: "" })
       isContinuation = true
@@ -617,7 +744,7 @@ Regra de ouro: se o código não couber no tempo que sobrou, SIMPLIFIQUE o desig
   }
 
   if (!finalReply) {
-    finalReply = "Cheguei ao limite de iterações. Tente reformular sua mensagem."
+    finalReply = tr(lang, "I reached the iteration limit. Try rephrasing your message.", "Cheguei ao limite de iterações. Tente reformular sua mensagem.")
   }
 
   return {

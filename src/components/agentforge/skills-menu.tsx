@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Sparkles, Zap } from "lucide-react"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 
 type SkillInfo = {
   name: string
@@ -22,6 +25,7 @@ export function SkillsMenu({
   onPick: (command: string) => void
   skills: SkillInfo[]
 }) {
+  const lang = useLang()
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [resetKey, setResetKey] = useState("")
   const [dismissedFor, setDismissedFor] = useState<string | null>(null)
@@ -32,8 +36,8 @@ export function SkillsMenu({
   const query = slashMatch?.[1]?.toLowerCase() || ""
   const show = !!slashMatch && dismissedFor !== query
 
-  // `show` é derivado (era estado + useEffect). O reset da seleção usa
-  // o padrão oficial "adjust state during render" — sem efeito, lint feliz.
+  // `show` is derived (was state + useEffect). Selection reset uses the
+  // official "adjust state during render" pattern — no effect, lint happy.
   if (show && resetKey !== query) {
     setResetKey(query)
     setSelectedIndex(0)
@@ -82,10 +86,10 @@ export function SkillsMenu({
         <div className="px-3 py-2 border-b border-border/40 bg-primary/5 flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-primary" />
           <span className="text-xs font-mono text-primary font-semibold">
-            Skills disponíveis
+            {tr(lang, "Available skills", "Skills disponíveis")}
           </span>
           <span className="text-[10px] text-muted-foreground font-mono ml-auto">
-            ↑↓ navegar · Enter selecionar · Esc fechar
+            {tr(lang, "↑↓ navigate · Enter select · Esc close", "↑↓ navegar · Enter selecionar · Esc fechar")}
           </span>
         </div>
         <div className="max-h-64 overflow-y-auto">

@@ -21,8 +21,12 @@ import {
 import { useProjectStore, type Project } from "@/stores/project-store"
 import { useToast } from "@/hooks/use-toast"
 import { useAppStore } from "@/stores/app-store"
+import { useLang } from "@/stores/lang-store"
+import { tr } from "@/lib/i18n"
+
 
 export function ProjectsTab() {
+  const lang = useLang()
   const {
     projects,
     activeProjectId,
@@ -41,21 +45,21 @@ export function ProjectsTab() {
 
   const handleCreate = () => {
     const id = createProject()
-    toast({ title: "Projeto criado!", description: "Novo workspace pronto." })
+    toast({ title: tr(lang, "Project created!", "Projeto criado!"), description: tr(lang, "New workspace ready.", "Novo workspace pronto.") })
     setActiveTab("chat")
   }
 
   const handleDelete = (project: Project) => {
-    if (!confirm(`Excluir "${project.name}"? Esta ação não pode ser desfeita.`)) return
+    if (!confirm(tr(lang, `Delete "${project.name}"? This action cannot be undone.`, `Excluir "${project.name}"? Esta ação não pode ser desfeita.`))) return
     deleteProject(project.id)
-    toast({ title: "Projeto excluído", description: project.name })
+    toast({ title: tr(lang, "Project deleted", "Projeto excluído"), description: project.name })
   }
 
   const handleRename = (id: string) => {
     if (!editName.trim()) return
     renameProject(id, editName.trim())
     setEditingId(null)
-    toast({ title: "Renomeado" })
+    toast({ title: tr(lang, "Renamed", "Renomeado") })
   }
 
   const handleDownload = (project: Project) => {
@@ -69,12 +73,12 @@ export function ProjectsTab() {
     a.download = `agentforge-${safeName}-${project.id.slice(-6)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast({ title: "Projeto baixado", description: a.download })
+    toast({ title: tr(lang, "Project downloaded", "Projeto baixado"), description: a.download })
   }
 
   const handleDownloadAll = () => {
     if (projects.length === 0) {
-      toast({ title: "Nenhum projeto para baixar", variant: "destructive" })
+      toast({ title: tr(lang, "No projects to download", "Nenhum projeto para baixar"), variant: "destructive" })
       return
     }
     const json = JSON.stringify(
@@ -89,7 +93,7 @@ export function ProjectsTab() {
     a.download = `agentforge-all-projects-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast({ title: "Todos os projetos baixados", description: `${projects.length} projetos` })
+    toast({ title: tr(lang, "All projects downloaded", "Todos os projetos baixados"), description: tr(lang, `${projects.length} projects`, `${projects.length} projetos`) })
   }
 
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,12 +104,12 @@ export function ProjectsTab() {
       const json = ev.target?.result as string
       const id = importProject(json)
       if (id) {
-        toast({ title: "Projeto importado!" })
+        toast({ title: tr(lang, "Project imported!", "Projeto importado!") })
         setActiveTab("chat")
       } else {
         toast({
-          title: "Falha ao importar",
-          description: "Arquivo inválido.",
+          title: tr(lang, "Import failed", "Falha ao importar"),
+          description: tr(lang, "Invalid file.", "Arquivo inválido."),
           variant: "destructive",
         })
       }
@@ -126,18 +130,16 @@ export function ProjectsTab() {
           <div className="space-y-1">
             <h2 className="text-2xl font-bold flex items-center gap-2">
               <FolderOpen className="w-6 h-6 text-primary" />
-              Projetos
+              {tr(lang, "Projects", "Projetos")}
             </h2>
             <p className="text-muted-foreground text-sm max-w-2xl">
-              Seus workspaces de conversa. Cada projeto tem suas próprias mensagens e
-              configurações. Tudo é salvo no seu navegador (localStorage) — se você
-              limpar os dados, os projetos somem. Baixe pra preservar.
+              {tr(lang, "Your conversation workspaces. Each project has its own messages and settings. Everything is saved in your browser (localStorage) — if you clear site data, projects are gone. Download to preserve them.", "Seus workspaces de conversa. Cada projeto tem suas próprias mensagens e configurações. Tudo é salvo no seu navegador (localStorage) — se você limpar os dados, os projetos somem. Baixe pra preservar.")}
             </p>
           </div>
           <div className="flex gap-2 shrink-0">
             <Button onClick={handleCreate} className="font-mono glow-primary">
               <Plus className="w-4 h-4 mr-1" />
-              Novo
+              {tr(lang, "New", "Novo")}
             </Button>
           </div>
         </div>
@@ -147,13 +149,12 @@ export function ProjectsTab() {
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p>
-                <strong>Armazenamento local:</strong> os projetos ficam salvos só neste
-                navegador. Para preservar, baixe o JSON e importe depois em outra máquina.
+                <strong>{tr(lang, "Local storage:", "Armazenamento local:")}</strong> {tr(lang, "projects are saved only in this browser. To preserve them, download the JSON and import it later on another machine.", "os projetos ficam salvos só neste navegador. Para preservar, baixe o JSON e importe depois em outra máquina.")}
               </p>
               <div className="flex gap-2 mt-2">
                 <Button size="sm" variant="outline" onClick={handleDownloadAll} className="text-xs font-mono">
                   <Download className="w-3 h-3 mr-1" />
-                  Baixar todos
+                  {tr(lang, "Download all", "Baixar todos")}
                 </Button>
                 <Button
                   size="sm"
@@ -162,7 +163,7 @@ export function ProjectsTab() {
                   className="text-xs font-mono"
                 >
                   <Upload className="w-3 h-3 mr-1" />
-                  Importar
+                  {tr(lang, "Import", "Importar")}
                 </Button>
                 <input
                   ref={fileInputRef}
@@ -183,15 +184,14 @@ export function ProjectsTab() {
             <FolderOpen className="w-8 h-8 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold">Nenhum projeto ainda</h3>
+            <h3 className="text-lg font-semibold">{tr(lang, "No projects yet", "Nenhum projeto ainda")}</h3>
             <p className="text-muted-foreground text-sm max-w-md mx-auto mt-1">
-              Crie seu primeiro projeto pra começar. Cada projeto é um workspace
-              independente com suas próprias conversas e configurações.
+              {tr(lang, "Create your first project to get started. Each project is an independent workspace with its own conversations and settings.", "Crie seu primeiro projeto pra começar. Cada projeto é um workspace independente com suas próprias conversas e configurações.")}
             </p>
           </div>
           <Button onClick={handleCreate} className="font-mono glow-primary">
             <Plus className="w-4 h-4 mr-1" />
-            Criar primeiro projeto
+            {tr(lang, "Create first project", "Criar primeiro projeto")}
           </Button>
         </Card>
       ) : (
@@ -199,7 +199,7 @@ export function ProjectsTab() {
           {projects.map((project) => {
             const isActive = project.id === activeProjectId
             const msgCount = project.messages.length
-            const lastUpdate = new Date(project.updatedAt).toLocaleString("pt-BR")
+            const lastUpdate = new Date(project.updatedAt).toLocaleString(lang === "pt-BR" ? "pt-BR" : "en-US")
             return (
               <Card
                 key={project.id}
@@ -247,7 +247,7 @@ export function ProjectsTab() {
                         setEditingId(project.id)
                         setEditName(project.name)
                       }}
-                      title="Renomear"
+                      title={tr(lang, "Rename", "Renomear")}
                     >
                       <Pencil className="w-3 h-3" />
                     </Button>
@@ -256,7 +256,7 @@ export function ProjectsTab() {
                       variant="ghost"
                       className="h-7 w-7"
                       onClick={() => handleDownload(project)}
-                      title="Baixar projeto"
+                      title={tr(lang, "Download project", "Baixar projeto")}
                     >
                       <Download className="w-3 h-3" />
                     </Button>
@@ -265,7 +265,7 @@ export function ProjectsTab() {
                       variant="ghost"
                       className="h-7 w-7 text-muted-foreground hover:text-destructive"
                       onClick={() => handleDelete(project)}
-                      title="Excluir"
+                      title={tr(lang, "Delete", "Excluir")}
                     >
                       <Trash2 className="w-3 h-3" />
                     </Button>
@@ -287,7 +287,7 @@ export function ProjectsTab() {
                   </span>
                   {isActive && (
                     <Badge variant="outline" className="text-[9px] py-0 px-1 text-primary border-primary/30 ml-auto">
-                      ATIVO
+                      {tr(lang, "ACTIVE", "ATIVO")}
                     </Badge>
                   )}
                 </div>

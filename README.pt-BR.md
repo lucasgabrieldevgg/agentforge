@@ -8,11 +8,11 @@
 
 [![CI](https://github.com/lucsdevgg/agentforge/actions/workflows/ci.yml/badge.svg)](https://github.com/lucsdevgg/agentforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.22.1-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-0.23.0-blue.svg)](package.json)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-indigo.svg)](https://www.prisma.io/)
-[![Demo ao vivo](https://img.shields.io/badge/demo-online-10b981.svg)](https://agentforge-blue-zeta.vercel.app)
+[![Demo ao vivo](https://img.shields.io/badge/demo-online-10b981.svg)](https://agentforge-lucsdevgg.vercel.app)
 
 [Read in English](README.md)
 
@@ -24,9 +24,9 @@ O AgentForge transforma APIs gratuitas em ferramentas e skills para um agente in
 
 A interface segue uma identidade de engenharia: tipografia IBM Plex Sans + IBM Plex Mono, paleta verde-Jarvis e textura de grid blueprint — nada de padrões de template.
 
-**Demo ao vivo:** <https://agentforge-blue-zeta.vercel.app>
+**Demo ao vivo:** <https://agentforge-lucsdevgg.vercel.app>
 
-<img src=\"provas/af-depois.png\" alt=\"Painel do AgentForge\" width=\"720\" />
+<img src="provas/agentforge-landing-en.png" alt="Página inicial do AgentForge em inglês" width="720" />
 
 ## Funcionalidades
 
@@ -36,7 +36,8 @@ A interface segue uma identidade de engenharia: tipografia IBM Plex Sans + IBM P
 - **Execução de Python no navegador** — artifacts Python rodam client-side via Pyodide/WASM; mande a saída de volta pro agente para fechar o loop gerar → rodar → corrigir
 - **Deep Research** — pesquisa aprofundada na Wikipédia multi-idioma (3 níveis: Quick / High / Max)
 - **Modo Pensamento** — modelos com reasoning nativo (GPT-OSS, Nemotron Reasoning) são usados diretamente; para os demais, é injetado um chain-of-thought sintético
-- **Multi-idioma** — responde no idioma do usuário (Auto) ou força um dos 8 idiomas, salvo por projeto
+- **Interface bilíngue (EN/pt-BR)** — inglês é a interface original/padrão; um seletor na primeira abertura oferece English / Português (BR), a escolha persiste (`agentforge-lang`) e um botão no header troca a qualquer hora
+- **Agente multi-idioma** — responde no idioma do usuário (Auto) ou força um dos 8 idiomas, salvo por projeto
 - **Benchmark harness** — rode uma bateria fixa de tarefas pelo motor real do agente e pontue modelos por escolha de ferramenta, correção da resposta e latência
 - **Auto-save no workspace** — o código gerado é salvo automaticamente no workspace do projeto (upsert por nome), com preview de HTML e download
 - **Tema dark estilo Jarvis** — verde esmeralda com efeitos de glow e grid
@@ -152,7 +153,9 @@ Ative ferramentas na aba **Ferramentas**. O agente as usa automaticamente quando
 
 ### Idioma
 
-Um seletor de idioma fica ao lado dos seletores Think e Deep Research, na barra do chat. Escolha **Auto** (padrão) e o agente responde no idioma em que você escrever, ou force um dos 8 idiomas (PT-BR, EN, ES, FR, DE, IT, JA, ZH). A escolha fica salva por projeto.
+A interface é em inglês por padrão, com pt-BR completo: escolha na primeira abertura ou troque a qualquer hora pelo botão de globo no header (landing e dashboard). A escolha persiste no `localStorage` (`agentforge-lang`) e nunca mexe em projetos ou chaves salvos.
+
+Separado disso, um seletor de idioma de resposta do agente fica ao lado dos seletores Think e Deep Research, na barra do chat. Escolha **Auto** e o agente responde no idioma em que você escrever, ou force um dos 8 idiomas (PT-BR, EN, ES, FR, DE, IT, JA, ZH). A escolha fica salva por projeto; projetos novos seguem o idioma da interface.
 
 ### Modo Pensamento
 

@@ -12,6 +12,15 @@ export function isDemoMode(): boolean {
 }
 
 export const DEMO_KEYS_MESSAGE =
+  "The public demo does not store API keys: with no login, " +
+  "any visitor could read, replace or use someone else's key. " +
+  "To use your own keys, run your own instance with DEMO_MODE=false."
+
+export const DEMO_KEYS_MESSAGE_PT =
   "A demo pública não armazena chaves de API: como não há login, " +
   "qualquer visitante poderia ler, trocar ou usar a chave de outra pessoa. " +
   "Para usar suas chaves, rode sua própria instância com DEMO_MODE=false."
+
+export function demoKeysMessage(lang: "en" | "pt-BR"): string {
+  return lang === "pt-BR" ? DEMO_KEYS_MESSAGE_PT : DEMO_KEYS_MESSAGE
+}

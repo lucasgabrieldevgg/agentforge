@@ -5,7 +5,8 @@ import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { runAgentStream } from "@/lib/agent/stream-engine"
 import { getDemoUserId } from "@/lib/demo-user"
-import { BENCHMARK_TASKS } from "@/lib/benchmark/tasks"
+import { BENCHMARK_TASKS, localizeBenchmarkTask } from "@/lib/benchmark/tasks"
+import { langFromRequest, tr } from "@/lib/i18n"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -16,14 +17,15 @@ export async function POST(req: Request) {
   const userId = await getDemoUserId()
 
   const body = await req.json().catch(() => ({}))
+  const lang = langFromRequest(req, body.lang)
   const taskIndex = Number(body.taskIndex)
   const model = typeof body.model === "string" && body.model ? body.model : undefined
 
   if (!Number.isInteger(taskIndex) || taskIndex < 0 || taskIndex >= BENCHMARK_TASKS.length) {
-    return NextResponse.json({ error: "taskIndex inválido" }, { status: 400 })
+    return NextResponse.json({ error: tr(lang, "Invalid taskIndex", "taskIndex inválido") }, { status: 400 })
   }
 
-  const task = BENCHMARK_TASKS[taskIndex]
+  const task = localizeBenchmarkTask(BENCHMARK_TASKS[taskIndex], lang)
   const startedAt = Date.now()
 
   try {
@@ -33,6 +35,7 @@ export async function POST(req: Request) {
       history: [],
       model,
       thinkingLevel: "quick",
+      lang,
       onEvent: () => {},
     })
     const latencyMs = Date.now() - startedAt
@@ -72,20 +75,21 @@ export async function POST(req: Request) {
       toolsCalled: [],
       latencyMs: Date.now() - startedAt,
       modelUsed: model || "",
-      replyPreview: `Erro: ${(e as Error).message}`.slice(0, 220),
+      replyPreview: tr(lang, `Error: ${(e as Error).message}`, `Erro: ${(e as Error).message}`).slice(0, 220),
     })
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const lang = langFromRequest(req)
   await getDemoUserId() // ensures demo user exists
   return NextResponse.json({
     total: BENCHMARK_TASKS.length,
-    tasks: BENCHMARK_TASKS.map((t, i) => ({
+    tasks: BENCHMARK_TASKS.map((raw, i) => { const t = localizeBenchmarkTask(raw, lang); return {
       index: i,
       id: t.id,
       label: t.label,
       category: t.category,
-    })),
+    } }),
   })
 }
