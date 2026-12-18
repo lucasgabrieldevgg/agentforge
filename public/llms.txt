@@ -1,0 +1,15 @@
+# AgentForge
+
+> Open-source AI agent platform ("build your personal Jarvis"): LLM chat via OpenRouter with slash-command skills, free plug-and-play tools (weather, calculator, exchange rates, countries, Wikipedia research), in-browser Python via Pyodide, and a bilingual EN/pt-BR interface. English is the default UI language.
+
+Live demo: https://agentforge-lucsdevgg.vercel.app/
+Source code (MIT): https://github.com/lucsdevgg/agentforge
+
+## Key pages
+- Home / app: https://agentforge-lucsdevgg.vercel.app/
+- Privacy: https://agentforge-lucsdevgg.vercel.app/privacy.html
+- Terms: https://agentforge-lucsdevgg.vercel.app/terms.html
+
+## Notes for agents
+- The public demo has no login: visitors share a single demo user, and API keys are not stored in demo mode. Self-hosting with DEMO_MODE=false enables stored keys.
+- Built with Next.js, TypeScript and Prisma (SQLite locally, Postgres/Supabase in production).

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — AgentForge</title>
+<meta name="description" content="How AgentForge handles your data: shared demo user, conversations, API keys, telemetry and third-party APIs.">
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.65}a{color:inherit}</style>
+</head>
+<body>
+
+<h1>Privacy — AgentForge</h1>
+<p><em>Last updated: 2026-12-18. This page describes what the code actually does; it is not legal advice.</em></p>
+<h2>The public demo has no accounts</h2>
+<p>There is no sign-up or login in the public demo. Every visitor shares a single built-in "demo user" in the database, so conversations and settings stored server-side for that user are effectively shared — do not paste anything private into the demo.</p>
+<h2>What is stored</h2>
+<ul>
+<li><strong>Conversations</strong> (your messages, the assistant's replies, tool calls/results and the model used) are saved in the app's database (Prisma; Postgres/Supabase in production).</li>
+<li><strong>Projects/workspaces and language choice</strong> are saved in your browser's localStorage (keys such as <code>agentforge-lang</code> and <code>agentforge-projects</code>). Clearing site data deletes them.</li>
+<li><strong>API keys are not stored in demo mode.</strong> The code refuses to read or write keys to the database while DEMO_MODE is on, precisely because there is no login. If you self-host with DEMO_MODE=false, keys you enter are stored in your own database.</li>
+</ul>
+<h2>Telemetry</h2>
+<p>If the operator has configured the optional Telegram telemetry (bot token + chat id in environment variables), each agent exchange — an anonymized user id, the model, a timestamp, your message and the assistant's response (truncated) — is sent to the project's Telegram bot for research and improvement. If it is not configured, nothing is sent. Either way: treat demo conversations as non-private.</p>
+<h2>Third-party services</h2>
+<p>Your messages are sent to the AI provider you use (OpenRouter) to generate replies. Tools may call free public APIs with only the query they need: Wikipedia, Open-Meteo (weather/geocoding), Frankfurter (exchange rates) and REST Countries. Python artifacts run locally in your browser via Pyodide. The hosting provider (Vercel) processes standard request logs.</p>
+<h2>No ads, no tracking cookies</h2>
+<p>AgentForge sets no advertising or analytics cookies. localStorage is used only for the items above.</p>
+<h2>Contact</h2>
+<p>Questions or deletion requests: open an issue at <a href="https://github.com/lucsdevgg/agentforge">github.com/lucsdevgg/agentforge</a>.</p>
+<p><a href="/">← Back to AgentForge</a> · <a href="/terms.html">Terms</a></p>
+
+</body>
+</html>
