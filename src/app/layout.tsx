@@ -1,20 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
 // FORGE identity: IBM Plex — engineering typography (IBM/Bauhaus),
 // no template-default font (Geist/Inter).
-const plexSans = IBM_Plex_Sans({
+// Self-hosted (OFL) — next/font/google downloads at build time and broke
+// the Vercel build when the Google Fonts fetch failed.
+const plexSans = localFont({
   variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  src: [
+    { path: "./fonts/IBMPlexSans-400.ttf", weight: "400" },
+    { path: "./fonts/IBMPlexSans-500.ttf", weight: "500" },
+    { path: "./fonts/IBMPlexSans-600.ttf", weight: "600" },
+    { path: "./fonts/IBMPlexSans-700.ttf", weight: "700" },
+  ],
 });
 
-const plexMono = IBM_Plex_Mono({
+const plexMono = localFont({
   variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  src: [
+    { path: "./fonts/IBMPlexMono-400.ttf", weight: "400" },
+    { path: "./fonts/IBMPlexMono-500.ttf", weight: "500" },
+    { path: "./fonts/IBMPlexMono-600.ttf", weight: "600" },
+  ],
 });
 
 export const viewport: Viewport = { themeColor: "#0a0e14" };
